@@ -1227,6 +1227,7 @@ data. This site is not a website of the United States government.</code></pre>
       <pre><code>pa11y-ci   4/4 URLs passed, 0 errors
 axe        0 violations across 4 pages
 npm run scan   exit code 0</code></pre>
+      <p>The first build on GitHub failed on 53 axe results with the mark "needs review", and on no violation. axe could not calculate the contrast of the SVG chart text, and of the select with its background image. The WP-6 tests calculate the chart contrast: 6.74:1 and 17.22:1. The check now shows these results as warnings, and the Trusted Tester review must examine them.</p>
       <p>Since 28 December 2026, the reusable workflow of the <code>showcase-template</code> repository runs pa11y-ci with the axe engine and the HTML_CodeSniffer engine (C.20). It checks 40 pages of the built site. Then it checks the selector and the Fairfax County page again at 320 and 640 pixels wide. The project does not need <code>@axe-core/cli</code>, <code>chromedriver</code> or <code>tools/run-axe.mjs</code> now, so QDT removed them.</p>
 
       <h3>Acceptance criteria</h3>

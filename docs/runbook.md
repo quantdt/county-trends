@@ -234,7 +234,9 @@ The **Site** workflow checks the pages each time that it runs. To do the same ch
    ```
 3. If pa11y-ci cannot find a browser, add `"executablePath"` with the path to Chrome or Edge to `chromeLaunchConfig` in `.pa11yci.json`. Do not commit this change.
 
-An automatic check is not a conformance claim. It finds only part of the defects. The manual Trusted Tester process (WP-11) is necessary.
+Some axe results have the mark "needs review", for example the contrast of the SVG chart text. axe cannot calculate these results, so the check shows them as warnings. The WP-6 tests calculate the contrast of each chart color.
+
+An automatic check is not a conformance claim. It finds only part of the defects. The manual Trusted Tester process (WP-11) is necessary, and it must also examine the results that need review.
 
 ---
 

@@ -12,7 +12,8 @@
         "--disable-dev-shm-usage"
       ]
     },
-    "hideElements": ".usa-skipnav"
+    "hideElements": ".usa-skipnav",
+    "levelCapWhenNeedsReview": "warning"
   },
   "urls": [
     "http://localhost:8000/county-trends/",

@@ -63,7 +63,7 @@ The **Site** workflow checks the built pages with pa11y-ci, with the axe engine 
 
 **QDT uses two engines, because they do not find the same defects.** In this build, axe found a keyboard defect on three regions of each page, and pa11y passed these regions. With only one engine, the defect would be in the release.
 
-**The release stops if:** an engine finds one violation. If the check fails, the workflow does not deploy the site.
+**The release stops if:** an engine finds one violation. If the check fails, the workflow does not deploy the site. The axe results that need review are warnings. Gate 4 examines them.
 
 An automatic check is not a conformance claim. It finds only part of the defects. Gate 4 decides conformance.
 
