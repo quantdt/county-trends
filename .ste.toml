@@ -3,18 +3,41 @@
 # Files that the check does not read: glob patterns, relative to the root of
 # the repository. The check never reads LICENSE files.
 exclude = [
-  "tests/ste/fail.*", # Test input with planted errors. Delete in a showcase.
+  # Jinja templates hold code and code comments. The site workflow checks the
+  # text of the built pages instead.
+  "app/templates/**",
+  # Test input. (The folder walk always skips _site/, the built site, so the
+  # site workflow names it on the command line.)
+  "tests/fixtures/**",
 ]
 
 # Technical names: the names of things in this repository's subject field.
-# The check accepts these names as they are, so the "-ing" check and the word
-# checks do not look at them. Add the names that your showcase uses, and use
-# each name the same way each time.
+# The check accepts these names as they are. Use each name the same way each
+# time.
 technical_names = [
+  # STYLE.md (from the template)
   "connecting words",
-  "private vulnerability reporting",
-  "secret scanning",
-  "settings",
   "spelling",
   "writing rules",
+  # GitHub, tools and programs
+  "private vulnerability reporting",
+  "Trusted Tester training",
+  "operating system",
+  "encoding",
+  "heading",
+  "headings",
+  "setting",
+  # Titles of federal documents
+  "Binding Operational Directive",
+  "Improving Vulnerability Identification",
+  "vulnerability scanning",
+  "secret scanning",
+  "settings",
+  # Industry titles of the North American Industry Classification System
+  "fishing and hunting",
+  "leasing",
+  "Manufacturing",
+  "Mining",
+  "quarrying",
+  "warehousing",
 ]

@@ -258,8 +258,9 @@ def markdown_blocks(source: str) -> list[Block]:
 BLOCK_TAGS = {
     "address", "article", "aside", "blockquote", "body", "caption", "dd", "div",
     "dl", "dt", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4",
-    "h5", "h6", "header", "label", "legend", "li", "main", "nav", "p", "section",
-    "summary", "table", "tbody", "td", "tfoot", "th", "thead", "title", "tr",
+    "h5", "h6", "header", "label", "legend", "li", "main", "nav", "option", "p",
+    "section", "select", "summary", "table", "tbody", "td", "tfoot", "th", "thead",
+    "title", "tr",
 }
 SKIP_TAGS = {"script", "style", "pre", "svg", "noscript", "template", "math"}
 CODE_TAGS = {"code", "kbd", "samp", "var"}
@@ -303,7 +304,9 @@ class HTMLBlocks(HTMLParser):
             self.flush()
             if tag == "li":
                 self.kind = "step" if self.lists and self.lists[-1] == "ol" else "item"
-            elif tag in ("td", "th"):
+            elif tag in ("td", "th", "option"):
+                # A table cell or a list option is a label or a value, not
+                # a sentence. Each one is a separate block.
                 self.kind = "cell"
             elif tag in ("h1", "h2", "h3", "h4", "h5", "h6", "title"):
                 self.kind = "heading"

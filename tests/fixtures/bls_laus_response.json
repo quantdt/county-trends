@@ -1,0 +1,1413 @@
+{
+  "status": "REQUEST_SUCCEEDED",
+  "responseTime": 137,
+  "message": [],
+  "Results": {
+    "series": [
+      {
+        "seriesID": "LAUCN510590000000003",
+        "data": [
+          {
+            "year": "2026",
+            "period": "M06",
+            "periodName": "June",
+            "latest": "true",
+            "value": "3.6",
+            "footnotes": [
+              {
+                "code": "P",
+                "text": "Preliminary."
+              }
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M05",
+            "periodName": "May",
+            "value": "3.4",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M04",
+            "periodName": "April",
+            "value": "3.2",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M03",
+            "periodName": "March",
+            "value": "3.6",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M02",
+            "periodName": "February",
+            "value": "3.8",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M01",
+            "periodName": "January",
+            "value": "3.7",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M12",
+            "periodName": "December",
+            "value": "3.4",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M11",
+            "periodName": "November",
+            "value": "3.8",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M10",
+            "periodName": "October",
+            "value": "-",
+            "footnotes": [
+              {
+                "code": "X",
+                "text": "Data unavailable due to the 2025 lapse in appropriations."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M09",
+            "periodName": "September",
+            "value": "3.3",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M08",
+            "periodName": "August",
+            "value": "3.4",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M07",
+            "periodName": "July",
+            "value": "3.3",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M06",
+            "periodName": "June",
+            "value": "3.2",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M05",
+            "periodName": "May",
+            "value": "3.0",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M04",
+            "periodName": "April",
+            "value": "2.8",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M03",
+            "periodName": "March",
+            "value": "3.0",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M02",
+            "periodName": "February",
+            "value": "2.9",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M01",
+            "periodName": "January",
+            "value": "2.8",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M12",
+            "periodName": "December",
+            "value": "2.4",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M11",
+            "periodName": "November",
+            "value": "2.7",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M10",
+            "periodName": "October",
+            "value": "2.6",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M09",
+            "periodName": "September",
+            "value": "2.6",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M08",
+            "periodName": "August",
+            "value": "2.9",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M07",
+            "periodName": "July",
+            "value": "2.8",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M06",
+            "periodName": "June",
+            "value": "2.7",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M05",
+            "periodName": "May",
+            "value": "2.5",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M04",
+            "periodName": "April",
+            "value": "2.2",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M03",
+            "periodName": "March",
+            "value": "2.3",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M02",
+            "periodName": "February",
+            "value": "2.5",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M01",
+            "periodName": "January",
+            "value": "2.4",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "seriesID": "LAUCN510590000000004",
+        "data": [
+          {
+            "year": "2026",
+            "period": "M06",
+            "periodName": "June",
+            "latest": "true",
+            "value": "22888",
+            "footnotes": [
+              {
+                "code": "P",
+                "text": "Preliminary."
+              }
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M05",
+            "periodName": "May",
+            "value": "21336",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M04",
+            "periodName": "April",
+            "value": "20392",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M03",
+            "periodName": "March",
+            "value": "22756",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M02",
+            "periodName": "February",
+            "value": "23842",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M01",
+            "periodName": "January",
+            "value": "23680",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M12",
+            "periodName": "December",
+            "value": "21305",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M11",
+            "periodName": "November",
+            "value": "24264",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M10",
+            "periodName": "October",
+            "value": "-",
+            "footnotes": [
+              {
+                "code": "X",
+                "text": "Data unavailable due to the 2025 lapse in appropriations."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M09",
+            "periodName": "September",
+            "value": "20818",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M08",
+            "periodName": "August",
+            "value": "22033",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M07",
+            "periodName": "July",
+            "value": "21253",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M06",
+            "periodName": "June",
+            "value": "20803",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M05",
+            "periodName": "May",
+            "value": "19741",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M04",
+            "periodName": "April",
+            "value": "17889",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M03",
+            "periodName": "March",
+            "value": "19376",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M02",
+            "periodName": "February",
+            "value": "18807",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M01",
+            "periodName": "January",
+            "value": "18061",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M12",
+            "periodName": "December",
+            "value": "15275",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M11",
+            "periodName": "November",
+            "value": "17578",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M10",
+            "periodName": "October",
+            "value": "16963",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M09",
+            "periodName": "September",
+            "value": "16777",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M08",
+            "periodName": "August",
+            "value": "19015",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M07",
+            "periodName": "July",
+            "value": "18569",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M06",
+            "periodName": "June",
+            "value": "17972",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M05",
+            "periodName": "May",
+            "value": "15950",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M04",
+            "periodName": "April",
+            "value": "13911",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M03",
+            "periodName": "March",
+            "value": "14917",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M02",
+            "periodName": "February",
+            "value": "16112",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M01",
+            "periodName": "January",
+            "value": "15149",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "seriesID": "LAUCN510590000000005",
+        "data": [
+          {
+            "year": "2026",
+            "period": "M06",
+            "periodName": "June",
+            "latest": "true",
+            "value": "611867",
+            "footnotes": [
+              {
+                "code": "P",
+                "text": "Preliminary."
+              }
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M05",
+            "periodName": "May",
+            "value": "612638",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M04",
+            "periodName": "April",
+            "value": "612866",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M03",
+            "periodName": "March",
+            "value": "609869",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M02",
+            "periodName": "February",
+            "value": "607254",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M01",
+            "periodName": "January",
+            "value": "608459",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M12",
+            "periodName": "December",
+            "value": "612803",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M11",
+            "periodName": "November",
+            "value": "612335",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M10",
+            "periodName": "October",
+            "value": "-",
+            "footnotes": [
+              {
+                "code": "X",
+                "text": "Data unavailable due to the 2025 lapse in appropriations."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M09",
+            "periodName": "September",
+            "value": "619437",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M08",
+            "periodName": "August",
+            "value": "622885",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M07",
+            "periodName": "July",
+            "value": "631228",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M06",
+            "periodName": "June",
+            "value": "630645",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M05",
+            "periodName": "May",
+            "value": "628111",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M04",
+            "periodName": "April",
+            "value": "630177",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M03",
+            "periodName": "March",
+            "value": "627998",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M02",
+            "periodName": "February",
+            "value": "625574",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M01",
+            "periodName": "January",
+            "value": "625881",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M12",
+            "periodName": "December",
+            "value": "627369",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M11",
+            "periodName": "November",
+            "value": "624954",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M10",
+            "periodName": "October",
+            "value": "629053",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M09",
+            "periodName": "September",
+            "value": "628573",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M08",
+            "periodName": "August",
+            "value": "630109",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M07",
+            "periodName": "July",
+            "value": "639019",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M06",
+            "periodName": "June",
+            "value": "636055",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M05",
+            "periodName": "May",
+            "value": "632900",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M04",
+            "periodName": "April",
+            "value": "631448",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M03",
+            "periodName": "March",
+            "value": "633051",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M02",
+            "periodName": "February",
+            "value": "626913",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M01",
+            "periodName": "January",
+            "value": "625171",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "seriesID": "LAUCN510590000000006",
+        "data": [
+          {
+            "year": "2026",
+            "period": "M06",
+            "periodName": "June",
+            "latest": "true",
+            "value": "634755",
+            "footnotes": [
+              {
+                "code": "P",
+                "text": "Preliminary."
+              }
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M05",
+            "periodName": "May",
+            "value": "633974",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M04",
+            "periodName": "April",
+            "value": "633258",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M03",
+            "periodName": "March",
+            "value": "632625",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M02",
+            "periodName": "February",
+            "value": "631096",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2026",
+            "period": "M01",
+            "periodName": "January",
+            "value": "632139",
+            "footnotes": [
+              {}
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M12",
+            "periodName": "December",
+            "value": "634108",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M11",
+            "periodName": "November",
+            "value": "636599",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M10",
+            "periodName": "October",
+            "value": "-",
+            "footnotes": [
+              {
+                "code": "X",
+                "text": "Data unavailable due to the 2025 lapse in appropriations."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M09",
+            "periodName": "September",
+            "value": "640255",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M08",
+            "periodName": "August",
+            "value": "644918",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M07",
+            "periodName": "July",
+            "value": "652481",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M06",
+            "periodName": "June",
+            "value": "651448",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M05",
+            "periodName": "May",
+            "value": "647852",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M04",
+            "periodName": "April",
+            "value": "648066",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M03",
+            "periodName": "March",
+            "value": "647374",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M02",
+            "periodName": "February",
+            "value": "644381",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2025",
+            "period": "M01",
+            "periodName": "January",
+            "value": "643942",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M12",
+            "periodName": "December",
+            "value": "642644",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M11",
+            "periodName": "November",
+            "value": "642532",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M10",
+            "periodName": "October",
+            "value": "646016",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M09",
+            "periodName": "September",
+            "value": "645350",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M08",
+            "periodName": "August",
+            "value": "649124",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M07",
+            "periodName": "July",
+            "value": "657588",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M06",
+            "periodName": "June",
+            "value": "654027",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M05",
+            "periodName": "May",
+            "value": "648850",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M04",
+            "periodName": "April",
+            "value": "645359",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M03",
+            "periodName": "March",
+            "value": "647968",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M02",
+            "periodName": "February",
+            "value": "643025",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          },
+          {
+            "year": "2024",
+            "period": "M01",
+            "periodName": "January",
+            "value": "640320",
+            "footnotes": [
+              {
+                "code": "T",
+                "text": "Data were subject to revision on May 19, 2026."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

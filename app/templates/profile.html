@@ -1,0 +1,128 @@
+{#
+  County profile — WP-8 (Application engineer).
+
+  The four sections of specification section 2.1: unemployment trend, labor
+  force size, industry employment and wages, and population and income
+  context.
+
+  A section with no data shows a plain message. It never shows an empty chart,
+  because an empty chart reads as "this value is zero" when the truth is "this
+  value is unknown".
+#}
+{% extends "base.html" %}
+{% from "_macros.html" import chart_with_table, no_data, vintage %}
+
+{% block title %}{{ county.name }}, {{ county.state_name }} — County Profile{% endblock %}
+
+{% block main %}
+<h1>{{ county.name }}, {{ county.state_name }}</h1>
+<p class="usa-intro">
+  Labor market and population data for this county. The FIPS code is
+  {{ county.fips }}.
+</p>
+<p><a href="{{ url_for('main.index') }}">Select a different county</a></p>
+
+{# --- 1. Unemployment trend --- #}
+<h2>Unemployment</h2>
+{% if unemployment.svg %}
+  {{ chart_with_table(unemployment.svg, unemployment.headers, unemployment.rows,
+       "Unemployment rate by month, " ~ county.name ~ ", " ~ county.state_name) }}
+  {% for note in unemployment.notes %}
+  <p class="font-body-3xs text-base-dark">{{ note }}</p>
+  {% endfor %}
+{% else %}
+  {{ no_data("There is no unemployment data for this county.") }}
+{% endif %}
+{{ vintage(vintages.laus.title, vintages.laus.refreshed_on, vintages.laus.stale) }}
+
+{# --- 2. Labor force size --- #}
+<h2>Labor force size</h2>
+{% if labor_force.svg %}
+  {{ chart_with_table(labor_force.svg, labor_force.headers, labor_force.rows,
+       "Labor force by month, " ~ county.name ~ ", " ~ county.state_name) }}
+  {% for note in labor_force.notes %}
+  <p class="font-body-3xs text-base-dark">{{ note }}</p>
+  {% endfor %}
+{% else %}
+  {{ no_data("There is no labor force data for this county.") }}
+{% endif %}
+{{ vintage(vintages.laus.title, vintages.laus.refreshed_on, vintages.laus.stale) }}
+
+{# --- 3. Industry employment and wages --- #}
+{#
+  The heading names the private sector deliberately. qcew_industry holds
+  private ownership only, so government employment is absent. Saying so is
+  what keeps the figure honest.
+#}
+<h2>Private sector industry employment and wages</h2>
+<p>
+  This section does not include government employment. The Quarterly Census
+  of Employment and Wages gives the industry data for each type of ownership.
+  This section shows only the private sector.
+</p>
+{% if industry.svg %}
+  {{ chart_with_table(industry.svg, industry.headers, industry.rows,
+       "Largest private sector industries, " ~ county.name ~ ", " ~ quarter) }}
+{% else %}
+  {{ no_data("There is no industry data for this county.") }}
+{% endif %}
+{{ vintage(vintages.qcew.title, vintages.qcew.refreshed_on, vintages.qcew.stale) }}
+
+{# --- 4. Population and income context --- #}
+<h2>Population and income</h2>
+{% if measures %}
+{#
+  This table is written out rather than built by chart_with_table, because it
+  has no chart beside it. It still needs the keyboard treatment the macro
+  applies: below about 360 pixels it overflows, and a region that scrolls has
+  to be reachable by keyboard.
+#}
+<div class="overflow-x-auto" tabindex="0" role="region"
+     aria-label="American Community Survey 5-Year estimates, {{ acs_year }}, {{ county.name }}, {{ county.state_name }}">
+  <table class="usa-table usa-table--striped width-full">
+    <caption>
+      American Community Survey 5-Year estimates, {{ acs_year }},
+      {{ county.name }}, {{ county.state_name }}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Measure</th>
+        <th scope="col">Estimate</th>
+        <th scope="col">Margin of error</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for measure in measures %}
+      <tr>
+        <th scope="row">{{ measure.label }}</th>
+        <td>{{ "{:,.0f}".format(measure.value) }}</td>
+        <td>
+          {%- if measure.margin_of_error is none -%}
+            Not applicable
+          {%- else -%}
+            &plusmn; {{ "{:,.0f}".format(measure.margin_of_error) }}
+          {%- endif -%}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="font-body-3xs text-base-dark">
+  A margin of error shows the range that probably contains the true value.
+  "Not applicable" means that the Census Bureau gives no margin of error for
+  that measure. The reason is that the Census Bureau controls the estimate to
+  an independent total.
+</p>
+{% else %}
+  {{ no_data("There is no population or income data for this county.") }}
+{% endif %}
+{{ vintage(vintages.acs.title, vintages.acs.refreshed_on, vintages.acs.stale) }}
+{% endblock %}
+
+{% block data_vintage %}
+<h2 class="font-body-sm">Data updates</h2>
+{% for source, info in vintages.items() %}
+{{ vintage(info.title, info.refreshed_on, info.stale) }}
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,65 @@
+# Runs the test suite on each push and each pull request. The tests need no
+# API keys: each test gives its own fake environment, and no test calls a
+# federal API.
+
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: county_trends
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      QDT_BLS_API_KEY: not-a-key-the-tests-use-fakes
+      QDT_CENSUS_API_KEY: not-a-key-the-tests-use-fakes
+      POSTGRES_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/county_trends
+      FLASK_ENV: development
+      QDT_INGEST_STATES: "51,24,11"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install the dependencies
+        run: |
+          pip install -e ".[dev]"
+          npm ci --ignore-scripts --no-audit --no-fund
+
+      # Some template tests read the compiled USWDS assets.
+      - name: Build the USWDS assets
+        run: npm run build
+
+      - name: Run the tests
+        run: pytest -q

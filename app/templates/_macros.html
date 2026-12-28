@@ -1,0 +1,102 @@
+{#
+  Shared macros — WP-7 (Frontend engineer).
+
+  Interface contract (frozen — Spec section 3.1):
+      chart_with_table(svg, headers, rows, caption)
+
+  Specification section 8 requires a data table beside every chart: the chart
+  shows the shape, the table gives the exact values. A reader using a screen
+  reader, or reading in greyscale, or checking a number, relies on the table.
+#}
+
+{#
+  collapsed=true puts the table behind a native disclosure. It stays in the
+  document, reachable with the keyboard and with JavaScript disabled, because
+  <details> needs no script. Pass collapsed=false for a short table that reads
+  better inline.
+#}
+{% macro chart_with_table(svg, headers, rows, caption, collapsed=true) %}
+<div class="chart-with-table margin-bottom-4">
+
+  {# The SVG carries its own role, title and desc from the WP-6 module. #}
+  <div class="chart-with-table__figure overflow-x-auto">
+    {{ svg | safe }}
+  </div>
+
+  <details class="chart-with-table__data margin-top-2"{% if not collapsed %} open{% endif %}>
+    {#
+      Labelled by what it holds, not by an action, so the wording is correct
+      whether it is open or closed. The browser announces the state.
+    #}
+    <summary>
+      Data table
+      <span class="chart-with-table__count">{{ rows | length }} rows</span>
+    </summary>
+
+    {#
+      A wide table has to scroll, and a region that scrolls must be reachable
+      by keyboard, or a keyboard-only reader cannot see the columns that are
+      off screen. tabindex makes it focusable; the role and label mean the
+      focus stop announces what it is rather than nothing at all.
+    #}
+    <div class="overflow-x-auto" tabindex="0" role="region"
+         aria-label="{{ caption }}">
+      <table class="usa-table usa-table--striped width-full">
+        <caption>{{ caption }}</caption>
+        <thead>
+          <tr>
+            {% for header in headers %}
+            <th scope="col">{{ header }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            {# The first cell names the row, so it is a header, not data. #}
+            <th scope="row">{{ row[0] }}</th>
+            {% for cell in row[1:] %}
+            <td>{{ cell }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+</div>
+{% endmacro %}
+
+
+{#
+  A section that has no data. Specification WP-8: show a plain message, never
+  an empty chart. An empty chart tells a reader that a value is zero when it is
+  actually unknown.
+#}
+{% macro no_data(message) %}
+<div class="usa-alert usa-alert--info usa-alert--slim margin-bottom-4">
+  <div class="usa-alert__body">
+    <p class="usa-alert__text">{{ message }}</p>
+  </div>
+</div>
+{% endmacro %}
+
+
+{#
+  The vintage line for a section. Specification WP-8: show the data vintage
+  date for every section.
+#}
+{% macro vintage(source, refreshed_on, stale=false) %}
+<p class="font-body-3xs text-base-dark margin-top-0">
+  {{ source }}:
+  {%- if refreshed_on %}
+  last update on {{ refreshed_on.strftime('%d %B %Y') }}.
+  {%- if stale %}
+  <strong class="text-secondary-dark">This data is possibly not current.</strong>
+  {%- endif %}
+  {%- else %}
+  no update yet.
+  {%- endif %}
+</p>
+{% endmacro %}

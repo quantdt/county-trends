@@ -1,0 +1,83 @@
+/*
+----------------------------------------
+USWDS THEME CUSTOM STYLES
+----------------------------------------
+Custom project SASS goes here.
+
+Every value below comes from a USWDS token, so the demo stays inside the
+design system rather than inventing colours or spacing.
+----------------------------------------
+*/
+
+@use "uswds-core" as *;
+
+/*
+Data table disclosure — WP-8.
+
+Specification section 8 requires a data table beside every chart. The tables
+for the monthly series run to 17 rows each, which pushes the rest of the page
+a long way down for every reader, including someone navigating by heading with
+a screen reader.
+
+Built on native <details> and <summary>, so it needs no JavaScript. Keyboard
+operation and the expanded or collapsed state come from the browser, which is
+what keeps it working when JavaScript is disabled (Spec section 12.6).
+
+The summary is labelled by what it contains rather than by an action, so the
+wording stays correct in both states. Assistive technology announces the state
+itself.
+*/
+
+/*
+Charts scale instead of scrolling.
+
+axe reported scrollable-region-focusable against the chart containers: a
+region that scrolls must be reachable by keyboard, and a plain div is not.
+Rather than make the container focusable, the chart is made to fit, so there
+is nothing to scroll.
+
+The SVG carries a viewBox, so dropping its fixed width lets it scale to the
+column. This also answers the 320-pixel viewport check in section 12.6, which
+a fixed 740-pixel chart would have failed.
+*/
+.chart-with-table__figure svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.chart-with-table__data {
+  border-top: 1px solid color("base-lighter");
+
+  > summary {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: units(1);
+    padding: units(1) units(0.5);
+    font-family: family("ui");
+    font-size: size("ui", "2xs");
+    font-weight: font-weight("bold");
+    color: color("primary");
+    list-style-position: inside;
+
+    /* The disclosure control must show keyboard focus. */
+    &:focus-visible {
+      outline: 0.25rem solid color("blue-40v");
+      outline-offset: 0;
+    }
+
+    &:hover {
+      background-color: color("base-lightest");
+    }
+  }
+
+  > summary > .chart-with-table__count {
+    color: color("base-dark");
+    font-weight: font-weight("normal");
+  }
+
+  &[open] > summary {
+    border-bottom: 1px solid color("base-lighter");
+    margin-bottom: units(1);
+  }
+}

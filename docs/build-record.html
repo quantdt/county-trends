@@ -1,0 +1,1612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>County Profile (Demo A1) build record</title>
+<meta name="description" content="The documentation set of the County Profile (Demo A1), with a section for each unit of work.">
+<style>
+/* ---------------------------------------------------------------
+   Palette derived from USWDS 3.x design tokens, the design system
+   this project is built on (Specification section 4.3).
+   Light values are real USWDS tokens; the dark set is derived so the
+   blue accent stays legible on a dark ground.
+   --------------------------------------------------------------- */
+:root {
+  --ground:      #ffffff;
+  --surface:     #f7f9fa;   /* gray-cool-5  */
+  --surface-2:   #edf0f2;
+  --border:      #dfe6eb;   /* gray-cool-20 */
+  --border-firm: #a9b6c2;
+  --ink:         #1b1b1b;   /* ink          */
+  --ink-muted:   #565c65;   /* gray-cool-60 */
+  --accent:      #005ea2;   /* blue-60v     */
+  --accent-deep: #162e51;   /* blue-80v     */
+  --accent-wash: #e7f2fb;
+  --ok:          #216e1f;
+  --ok-wash:     #e7f4e4;
+  --warn:        #8a6100;
+  --warn-wash:   #faf3d1;
+  --stop:        #b50909;   /* red-60v      */
+  --stop-wash:   #fbe9e9;
+  --idle:        #565c65;
+  --idle-wash:   #eef1f3;
+
+  --font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  --font-data: "Cascadia Mono", "Consolas", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --measure: 68ch;
+  --radius: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground:      #12161c;
+    --surface:     #1a2029;
+    --surface-2:   #222b36;
+    --border:      #323d4a;
+    --border-firm: #4d5b6b;
+    --ink:         #eef1f4;
+    --ink-muted:   #a8b3bf;
+    --accent:      #58b4ff;
+    --accent-deep: #9ad0ff;
+    --accent-wash: #16283c;
+    --ok:          #6ec97a;
+    --ok-wash:     #17301b;
+    --warn:        #f0c33c;
+    --warn-wash:   #332a10;
+    --stop:        #ff9a9a;
+    --stop-wash:   #3a1c1c;
+    --idle:        #a8b3bf;
+    --idle-wash:   #232b34;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ground:      #12161c;
+  --surface:     #1a2029;
+  --surface-2:   #222b36;
+  --border:      #323d4a;
+  --border-firm: #4d5b6b;
+  --ink:         #eef1f4;
+  --ink-muted:   #a8b3bf;
+  --accent:      #58b4ff;
+  --accent-deep: #9ad0ff;
+  --accent-wash: #16283c;
+  --ok:          #6ec97a;
+  --ok-wash:     #17301b;
+  --warn:        #f0c33c;
+  --warn-wash:   #332a10;
+  --stop:        #ff9a9a;
+  --stop-wash:   #3a1c1c;
+  --idle:        #a8b3bf;
+  --idle-wash:   #232b34;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  z-index: 100;
+}
+.skip:focus { left: 0; }
+
+a { color: var(--accent); }
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- Masthead ------------------------------------------------- */
+.masthead {
+  background: var(--accent-deep);
+  color: #fff;
+  border-bottom: 4px solid var(--accent);
+}
+.masthead .inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b8d4ea;
+  margin: 0;
+}
+.masthead h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: #fff;
+}
+.masthead p.lede {
+  margin: 0.25rem 0 0;
+  max-width: var(--measure);
+  color: #dbe7f1;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: #b8d4ea;
+}
+.meta strong { color: #fff; font-weight: 600; }
+
+/* --- Shell ---------------------------------------------------- */
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.5rem 5rem;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+
+.toc {
+  position: sticky;
+  top: 1.5rem;
+  padding: 1.5rem 0 0;
+  font-size: 0.9rem;
+}
+@media (max-width: 900px) {
+  .toc {
+    position: static;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+  }
+}
+.toc h2 {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 0 0 0.6rem;
+}
+.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.toc a {
+  display: block;
+  padding: 0.3rem 0.6rem;
+  border-left: 3px solid var(--border);
+  color: var(--ink);
+  text-decoration: none;
+}
+.toc a:hover { background: var(--surface); border-left-color: var(--accent); }
+.toc .num {
+  font-family: var(--font-data);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-right: 0.4rem;
+}
+
+main { padding-top: 1.5rem; min-width: 0; }
+
+section { margin: 0 0 3.5rem; scroll-margin-top: 1.5rem; }
+section > p, section > ul, section > ol { max-width: var(--measure); }
+
+h2 {
+  font-size: 1.45rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border-firm);
+  text-wrap: balance;
+}
+h3 {
+  font-size: 1.05rem;
+  margin: 2rem 0 0.6rem;
+  letter-spacing: -0.005em;
+}
+
+/* --- Unit header ---------------------------------------------- */
+.unit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.role {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border: 1px solid var(--border-firm);
+  border-radius: var(--radius);
+  padding: 0.15rem 0.5rem;
+}
+
+/* --- Status chips: text label + colour, never colour alone ----- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.chip::before {
+  content: "";
+  width: 0.5rem; height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.chip-ok   { color: var(--ok);   background: var(--ok-wash); }
+.chip-warn { color: var(--warn); background: var(--warn-wash); }
+.chip-stop { color: var(--stop); background: var(--stop-wash); }
+.chip-idle { color: var(--idle); background: var(--idle-wash); }
+
+/* --- Tables ---------------------------------------------------- */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 1rem 0;
+  background: var(--ground);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+caption {
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+th, td {
+  text-align: left;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+thead th {
+  background: var(--surface-2);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+tbody th[scope="row"] { font-weight: 600; white-space: nowrap; }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+td code, th code { white-space: nowrap; }
+
+code, .mono {
+  font-family: var(--font-data);
+  font-size: 0.88em;
+  background: var(--surface-2);
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius);
+}
+pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  font-family: var(--font-data);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 1rem 0;
+}
+pre code { background: none; padding: 0; font-size: 1em; }
+
+/* --- Callout --------------------------------------------------- */
+.note {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  background: var(--accent-wash);
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius);
+  margin: 1.25rem 0;
+  max-width: var(--measure);
+}
+.note.warn { border-left-color: var(--warn); background: var(--warn-wash); }
+.note.stop { border-left-color: var(--stop); background: var(--stop-wash); }
+.note p { margin: 0.4rem 0 0; }
+.note p:first-of-type { margin-top: 0; }
+.note .note-title { margin-top: 0; font-size: 1rem; }
+
+/* --- Stage grid ------------------------------------------------ */
+.stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+.stage {
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border-firm);
+  border-radius: var(--radius);
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+}
+.stage.done { border-top-color: var(--ok); }
+.stage.next { border-top-color: var(--accent); }
+.stage h3 {
+  margin: 0 0 0.15rem;
+  font-size: 0.95rem;
+}
+.stage .wps {
+  font-family: var(--font-data);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  display: block;
+  margin-bottom: 0.5rem;
+}
+.stage p { margin: 0.4rem 0 0; font-size: 0.85rem; color: var(--ink-muted); }
+
+footer {
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  max-width: var(--measure);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<header class="masthead">
+  <div class="inner">
+    <p class="eyebrow">Quantitative Data Technologies, LLC</p>
+    <h1>County Profile (Demo A1) &mdash; Build record</h1>
+    <p class="lede">The build record of the documentation set. It has one section for each unit of work, with the acceptance criteria and the evidence for each criterion.</p>
+    <ul class="meta">
+      <li>Version <strong>3.0</strong></li>
+      <li>Date <strong>28 December 2026</strong></li>
+      <li>Specification <strong>v1.3, with 27 amendments</strong></li>
+      <li>Standards <strong>Section 508 &middot; WCAG 2.1 AA &middot; USWDS 3.x</strong></li>
+    </ul>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc" aria-labelledby="toc-heading">
+    <h2 id="toc-heading">On this page</h2>
+    <ol>
+      <li><a href="#status">Build status</a></li>
+      <li><a href="#docset">Documentation set</a></li>
+      <li><a href="#static">Static site, December 2026</a></li>
+      <li><a href="#wp1"><span class="num">WP-1</span>Project skeleton</a></li>
+      <li><a href="#wp2"><span class="num">WP-2</span>Schema and queries</a></li>
+      <li><a href="#wp3"><span class="num">WP-3</span>LAUS data load</a></li>
+      <li><a href="#wp4"><span class="num">WP-4</span>QCEW data load</a></li>
+      <li><a href="#wp5"><span class="num">WP-5</span>ACS data load</a></li>
+      <li><a href="#wp6"><span class="num">WP-6</span>Chart module</a></li>
+      <li><a href="#wp7"><span class="num">WP-7</span>USWDS build</a></li>
+      <li><a href="#wp8"><span class="num">WP-8</span>Routes and pages</a></li>
+      <li><a href="#wp9"><span class="num">WP-9</span>Workflows and deploy</a></li>
+      <li><a href="#wp10"><span class="num">WP-10</span>Documentation set</a></li>
+      <li><a href="#wp11"><span class="num">WP-11</span>Accessibility test</a></li>
+      <li><a href="#dictionary">Data dictionary</a></li>
+      <li><a href="#appendixb">Verification log</a></li>
+      <li><a href="#deviations">Deviations</a></li>
+      <li><a href="#open">Open items</a></li>
+    </ol>
+  </nav>
+
+  <main id="main">
+
+    <section id="status">
+      <h2>Build status</h2>
+      <p>The specification puts the eleven work packages into four stages. A stage can start only when the stage before it is complete. The work packages in Stage&nbsp;2 run at the same time.</p>
+
+      <ol class="stages">
+        <li class="stage done">
+          <h3>Stage 1 <span class="chip chip-ok">Complete</span></h3>
+          <span class="wps">WP-1, WP-2</span>
+          <p>All other work depends on these two packages. Both are complete, and QDT verified their acceptance criteria.</p>
+        </li>
+        <li class="stage done">
+          <h3>Stage 2 <span class="chip chip-ok">Complete</span></h3>
+          <span class="wps">WP-3 to WP-7, WP-9, WP-10</span>
+          <p>Seven packages. All seven are complete. On 28 December 2026, WP-9 and WP-10 changed for the static site.</p>
+        </li>
+        <li class="stage done">
+          <h3>Stage 3 <span class="chip chip-ok">Complete</span></h3>
+          <span class="wps">WP-8</span>
+          <p>The parts are joined. The application makes the selector, the profile pages and the health file.</p>
+        </li>
+        <li class="stage">
+          <h3>Stage 4 <span class="chip chip-stop">Blocked</span></h3>
+          <span class="wps">WP-11</span>
+          <p>The accessibility test is the last stage. It needs the Trusted Tester certification. The checks of section 12.6 that need no certification are done.</p>
+        </li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Status of each work package, in the build order of specification section 7</caption>
+          <thead>
+            <tr>
+              <th scope="col">Unit</th>
+              <th scope="col">Title</th>
+              <th scope="col">Owner role</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">WP-1</th><td>Project skeleton and shared configuration</td><td>Lead</td><td><span class="chip chip-ok">Complete</span></td></tr>
+            <tr><th scope="row">WP-2</th><td>Database schema and query layer</td><td>Data engineer</td><td><span class="chip chip-ok">Complete</span></td></tr>
+            <tr><th scope="row">WP-3</th><td>BLS LAUS data load</td><td>Data engineer</td><td><span class="chip chip-ok">Complete</span></td></tr>
+            <tr><th scope="row">WP-4</th><td>BLS QCEW data load</td><td>Data engineer</td><td><span class="chip chip-ok">Complete</span></td></tr>
+            <tr><th scope="row">WP-5</th><td>Census ACS data load</td><td>Data engineer</td><td><span class="chip chip-ok">Complete</span></td></tr>
+            <tr><th scope="row">WP-6</th><td>Accessible SVG chart module</td><td>Frontend engineer</td><td><span class="chip chip-ok">Complete</span></td></tr>
+            <tr><th scope="row">WP-7</th><td>USWDS build and base templates</td><td>Frontend engineer</td><td><span class="chip chip-ok">Complete</span></td></tr>
+            <tr><th scope="row">WP-8</th><td>Routes, county selector, page assembly</td><td>Application engineer</td><td><span class="chip chip-ok">Complete</span></td></tr>
+            <tr><th scope="row">WP-9</th><td>Deployment and continuous integration</td><td>Application engineer</td><td><span class="chip chip-ok">Complete</span></td></tr>
+            <tr><th scope="row">WP-10</th><td>Documentation set</td><td>Technical writer</td><td><span class="chip chip-ok">Complete</span></td></tr>
+            <tr><th scope="row">WP-11</th><td>Accessibility test and remediation</td><td>Accessibility tester</td><td><span class="chip chip-stop">Blocked</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="docset">
+      <h2>Documentation set</h2>
+      <p>Specification section 11 tells the team to write nine documents. Each document is a separate file, with its own version number and date. Seven of the nine are complete. All documents use ASD-STE100 Simplified Technical English since 28 December 2026.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>The nine federal documents, and the status of each</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Document</th>
+              <th scope="col">Standard</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>Accessibility Conformance Report</td><td>VPAT 2.5 Rev 508</td><td>Accessibility tester</td><td><span class="chip chip-idle">Not started</span></td></tr>
+            <tr><th scope="row">2</th><td>Section 508 test results</td><td>Trusted Tester 5.1 or later</td><td>Accessibility tester</td><td><span class="chip chip-idle">Not started</span></td></tr>
+            <tr><th scope="row">3</th><td>Data dictionary</td><td>Field, source, unit, vintage, verification date</td><td>Data engineer</td><td><span class="chip chip-ok">v2.0</span></td></tr>
+            <tr><th scope="row">4</th><td>Runbook</td><td>Deploy, refresh, recover</td><td>Application engineer</td><td><span class="chip chip-ok">v2.0</span></td></tr>
+            <tr><th scope="row">5</th><td>Quality Control Plan</td><td>Checks before a release</td><td>Lead</td><td><span class="chip chip-ok">v2.0</span></td></tr>
+            <tr><th scope="row">6</th><td>Transition-Out Plan</td><td>Handover to a successor vendor</td><td>Lead</td><td><span class="chip chip-ok">v2.0</span></td></tr>
+            <tr><th scope="row">7</th><td>Software Bill of Materials</td><td>CycloneDX 1.6, made by a tool</td><td>Application engineer</td><td><span class="chip chip-ok">v2.0</span></td></tr>
+            <tr><th scope="row">8</th><td>Secure Software Development Attestation</td><td>CISA Common Form, optional since OMB M-26-05</td><td>Owner of the company</td><td><span class="chip chip-warn">Prepared, not signed</span></td></tr>
+            <tr><th scope="row">9</th><td>Vulnerability Disclosure Policy</td><td>OMB M-20-32</td><td>Lead</td><td><span class="chip chip-ok">v2.0</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note stop">
+        <h3 class="note-title">The team cannot complete document 8</h3>
+        <p>The Secure Software Development Attestation has legal effect. The owner of the company signs it after a review of the CISA Common Form. No engineer and no tool can give that signature.</p>
+      </div>
+    </section>
+
+    <section id="static">
+      <div class="unit-head">
+        <h2>Static site on GitHub Pages &mdash; 28 December 2026</h2>
+      </div>
+      <p><span class="role">Owner: Application engineer</span> <span class="chip chip-ok">Complete</span></p>
+      <p>The specification gives cloud.gov as the production host. A cloud.gov account must have a government email address, so QDT cannot host the demo there. The demo is now a static site on GitHub Pages, at <a href="https://quantdt.github.io/county-trends/">quantdt.github.io/county-trends</a>. The Flask application does not change, and an agency can still deploy it on cloud.gov as a live server.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>What changed for the static site, and the amendment for each change</caption>
+          <thead>
+            <tr><th scope="col">Change</th><th scope="col">What QDT did</th><th scope="col">Amendment</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Host</th><td>Frozen-Flask writes each page to a file. GitHub Pages serves the files only on HTTPS.</td><td>C.18</td></tr>
+            <tr><th scope="row">Routes</th><td><code>/county/&lt;fips&gt;/</code> ends in a slash, so the file is <code>county/&lt;fips&gt;/index.html</code>. <code>/health.json</code> and <code>/404.html</code> are new.</td><td>C.19</td></tr>
+            <tr><th scope="row">Accessibility check</th><td>The reusable workflow of the template runs pa11y-ci with the axe and HTML_CodeSniffer engines on 40 pages, and again at 320 and 640 pixels wide.</td><td>C.20</td></tr>
+            <tr><th scope="row">Notice</th><td>A plain notice replaces the USWDS banner component.</td><td>C.21</td></tr>
+            <tr><th scope="row">October 2025</th><td>The charts and tables show the month that BLS did not collect.</td><td>C.22</td></tr>
+            <tr><th scope="row">Data refresh</th><td>One monthly workflow refreshes the three sources, and publishes a data snapshot.</td><td>C.23</td></tr>
+            <tr><th scope="row">Security policy</th><td>Meta elements carry the Content Security Policy and the referrer policy.</td><td>C.24</td></tr>
+            <tr><th scope="row">County selector</th><td>A short script opens the selected profile. A list of all counties gives the same links without JavaScript.</td><td>C.25</td></tr>
+            <tr><th scope="row">Attestation</th><td>Document 8 is optional since OMB M-26-05.</td><td>C.26</td></tr>
+            <tr><th scope="row">Documents</th><td>All documents and the page text use ASD-STE100 Simplified Technical English.</td><td>C.27</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Acceptance criteria</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>Static site acceptance criteria and the evidence for each</caption>
+          <thead>
+            <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Each county with data has a page</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>The local build wrote 160 HTML files: the selector, 158 county profiles and <code>404.html</code>. The size is 17 MB, and the GitHub Pages limit is 1 GB.</td>
+            </tr>
+            <tr>
+              <th scope="row">Each link works at the address of GitHub Pages</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>A test examines each link of the built pages. Each link starts with <code>/county-trends/</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">No file shows as a download</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>A test makes sure that each file has an extension. GitHub Pages sends a file with no extension as a download.</td>
+            </tr>
+            <tr>
+              <th scope="row">The selector works without a server</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>In the browser, a selection of Fairfax County opened <code>/county-trends/county/51059/</code>. Without JavaScript, the list of all counties gives the same 158 links.</td>
+            </tr>
+            <tr>
+              <th scope="row">The page text agrees with the STE rules</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>The STE check found 0 errors and 0 warnings in the 160 pages. The site workflow does the check at each build.</td>
+            </tr>
+            <tr>
+              <th scope="row">A failed source keeps its last good data</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>A test makes the LAUS load fail. The QCEW and ACS loads still run, and the refresh ends with status 1.</td>
+            </tr>
+            <tr>
+              <th scope="row">The snapshot keeps each row</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>An integration test exports five tables from one PostgreSQL database and imports them into a second database. The rows are the same.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The first refresh, 28 December 2026</h3>
+      <pre><code>refresh: counties: ok
+refresh: laus: ok
+refresh: qcew: ok    2026 Q2, 2069 rows
+refresh: acs: ok     2024, 632 rows
+snapshot: county 3222, laus_observation 20860, qcew_industry 2069,
+          acs_measure 632, refresh_log 3     approximately 1 MB, 38 seconds</code></pre>
+
+      <div class="note warn">
+        <h3 class="note-title">The site did not show the October 2025 gap</h3>
+        <p>BLS did not collect the household survey for October 2025. The LAUS load stores no row for a month without a value. The first built page drew a line from September to November, and the table did not have October. A reader could not see that a month was absent.</p>
+        <p>Now the line stops before October 2025 and starts again after it. The table shows "Not available" for 2025-10, and a note gives the reason. The chart description also names the gap. Tests examine each of these items.</p>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">Why the notice replaced the banner component</h3>
+        <p>In August 2026, the banner component kept its look but had an honest text. The look of the USWDS banner tells a reader that the site belongs to the government, even with a different text. The identity rules of the QDT showcase portfolio do not allow the banner. A plain notice now tells the reader that QDT made the demonstration, and that it is not a website of the United States government.</p>
+      </div>
+    </section>
+
+    <section id="wp1">
+      <div class="unit-head">
+        <h2>WP-1 &mdash; Project skeleton and shared configuration</h2>
+      </div>
+      <p><span class="role">Owner: Lead</span> <span class="chip chip-ok">Complete</span></p>
+      <p>WP-1 makes the repository, the pinned dependencies, the configuration loader, the shared HTTP client, and one fixture for each data source. All other work depends on it.</p>
+
+      <h3>Acceptance criteria</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>WP-1 acceptance criteria and the evidence for each</caption>
+          <thead>
+            <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Clone and run the test suite in less than 15 minutes</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>Measured from start to end: <strong>60 seconds</strong>, on a copy with only the tracked files. The virtual environment took 7&nbsp;s, the install from <code>pyproject.toml</code> took 50&nbsp;s, and the tests took 3&nbsp;s.</td>
+            </tr>
+            <tr>
+              <th scope="row">A clear message when there is no environment value</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td><code>get_config()</code> and <code>create_app()</code> both raise <code>ConfigError</code>, and the message names each variable that has no value. There is one test for each variable.</td>
+            </tr>
+            <tr>
+              <th scope="row">Each source has a fixture file</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>Three fixtures, recorded from the live APIs. Nobody wrote them by hand.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <pre><code>ConfigError: Missing required environment values: QDT_BLS_API_KEY,
+QDT_CENSUS_API_KEY, POSTGRES_DATABASE_URL, FLASK_ENV.
+Copy .env.example to .env and fill in the values.</code></pre>
+
+      <h3>Fixtures recorded</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>Sample responses in tests/fixtures/</caption>
+          <thead>
+            <tr><th scope="col">File</th><th scope="col">Source</th><th scope="col">Contents</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>bls_laus_response.json</code></th><td>BLS Public Data API v2</td><td>4 series, 120 observations, all four measure codes</td></tr>
+            <tr><th scope="row"><code>bls_qcew_response.csv</code></th><td>QCEW Open Data Access</td><td>42 columns, 51 rows of the 2,022 rows</td></tr>
+            <tr><th scope="row"><code>census_acs_response.json</code></th><td>Census ACS 5-Year</td><td>133 Virginia counties, 4 estimates with 4 margins of error</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">The tests hold no credentials</h3>
+        <p>The contract tests use fake environment values from a fixture. For this reason, the tests run on a new clone with no <code>.env</code> file. An earlier version read the live credentials. It passed on this computer, but it would fail on the computer of a different person, and it would break the first acceptance criterion.</p>
+        <p>At each run, a test compares each fixture with the local <code>.env</code> file. For this reason, a real key cannot get into the repository without a test failure.</p>
+      </div>
+    </section>
+
+    <section id="wp2">
+      <div class="unit-head">
+        <h2>WP-2 &mdash; Database schema and query layer</h2>
+      </div>
+      <p><span class="role">Owner: Data engineer</span> <span class="chip chip-ok">Complete</span></p>
+      <p>WP-2 makes the five tables of specification section 6 and the two necessary indexes. It also makes the county seed script, and the five query functions that each page uses.</p>
+
+      <h3>Acceptance criteria</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>WP-2 acceptance criteria and the evidence for each</caption>
+          <thead>
+            <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Each query function returns the contract shape</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>A test compares each function with its exact set of keys from specification section 7.</td>
+            </tr>
+            <tr>
+              <th scope="row">An empty list when there is no data, and no exception</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>All five functions run on an empty database and return empty results.</td>
+            </tr>
+            <tr>
+              <th scope="row">Migrations run forward and backward</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>An integration test makes a temporary database. It runs the upgrade, the downgrade and the upgrade again, and then it deletes the database.</td>
+            </tr>
+            <tr>
+              <th scope="row">No PostgreSQL-specific SQL in the query layer</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>All WP-2 unit tests run on <strong>SQLite</strong>, with the same table definitions and the same query code.</td>
+            </tr>
+            <tr>
+              <th scope="row">The connection uses SSL</th>
+              <td><span class="chip chip-warn">On the deployed server</span></td>
+              <td>The lead changed this criterion. The local server has SSL off, and AWS RDS 15 and later versions need SSL. For this reason, <code>build_engine()</code> sets <code>sslmode=require</code> when <code>FLASK_ENV</code> is <code>production</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Verified on the live database</h3>
+      <pre><code>refresh_log.id  is_identity: YES   identity_generation: ALWAYS   default: None
+indexes         ix_laus_observation_fips_period
+                ix_qcew_industry_fips_year_quarter
+county          3,222 rows seeded, second run inserts 0</code></pre>
+
+      <div class="note">
+        <h3 class="note-title">Three decisions in this unit</h3>
+        <p><strong>Primary keys added</strong> to <code>qcew_industry</code> and <code>acs_measure</code>. Section 6 gives no primary key, but the WP-4 and WP-5 upserts need one. These are constraints, not columns, so the rule against new columns stays true.</p>
+        <p><strong><code>margin_of_error</code> is nullable</strong>, so that the table can store NULL for a Census jam value, not a number.</p>
+        <p><strong><code>list_counties()</code> added</strong> outside the frozen contract, because the WP-8 selector needs it. The five contract functions did not change.</p>
+      </div>
+    </section>
+
+    <section id="wp3">
+      <div class="unit-head">
+        <h2>WP-3 &mdash; BLS LAUS data load</h2>
+      </div>
+      <p><span class="role">Owner: Data engineer</span> <span class="chip chip-ok">Complete</span></p>
+      <p>WP-3 gets the county unemployment, employment and labor force values from the BLS Public Data API v2, and writes them to <code>laus_observation</code>.</p>
+
+      <h3>A correction to the specification</h3>
+      <p>Section 5.2 makes the series identifier with a filler of 7 characters, which gives 19 characters. The worked example in the same section has 20 characters. QDT tested the two forms on the live API:</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Series identifier forms tested on the BLS API, 16 August 2026</caption>
+          <thead>
+            <tr><th scope="col">Identifier</th><th scope="col">Length</th><th scope="col">Source</th><th scope="col">API response</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>LAUCN51059000000003</code></th><td>19</td><td>The table of section 5.2</td><td>Series does not exist</td></tr>
+            <tr><th scope="row"><code>LAUCN510590000000003</code></th><td>20</td><td>The example of section 5.2</td><td>6 observations</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note warn">
+        <h3 class="note-title">This would cause a complete failure with no error</h3>
+        <p>The form with 19 characters returns <em>Series does not exist</em>, not an error status. A run would end, report success, and write nothing, for each county and each measure. Appendix B item 3 tells the team to do this check before the build, and this check found the problem.</p>
+        <p>The filler has 8 characters. This agrees with the published BLS structure:</p>
+        <ul>
+          <li><code>LAU</code></li>
+          <li>the area type code <code>CN</code></li>
+          <li>an area code of 13 characters: the FIPS code and 8 zeros</li>
+          <li>a measure code of 2 characters</li>
+        </ul>
+      </div>
+
+      <h3>Acceptance criteria</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>WP-3 acceptance criteria and the evidence for each</caption>
+          <thead>
+            <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">A run for 10 counties writes the expected number of rows</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>A live run for 10 Virginia counties, 2025 to 2026, wrote <strong>680</strong> rows: 10 counties &times; 4 measures &times; 17 months.</td>
+            </tr>
+            <tr>
+              <th scope="row">A second run does not change the number of rows</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>The table had 680 rows before and after the second run. The upsert updates the rows. It does not add duplicates.</td>
+            </tr>
+            <tr>
+              <th scope="row">An API failure keeps the previous data</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>After a good run, a simulated timeout keeps each row. It writes a <code>failed</code> row to <code>refresh_log</code>, with the error text.</td>
+            </tr>
+            <tr>
+              <th scope="row">The unit tests use the fixture and make no network call</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>21 tests use <code>httpx.MockTransport</code>. One test reads the WP-1 fixture from the live API.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Rules for each type of source value</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>How WP-3 uses each type of source value</caption>
+          <thead>
+            <tr><th scope="col">Case</th><th scope="col">Source</th><th scope="col">Rule</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Month</th><td><code>M01</code> to <code>M12</code></td><td>Stored as <code>period_month</code> 1 to 12</td></tr>
+            <tr><th scope="row">Annual average</th><td><code>M13</code></td><td>Not stored. It is not a month, and the check constraint rejects it.</td></tr>
+            <tr><th scope="row">No value</th><td><code>-</code> or empty</td><td>Not stored. Never stored as zero. The page shows the gap (C.22).</td></tr>
+            <tr><th scope="row">Batch size</th><td>50 series in each query</td><td>4 measures for each county, so 12 counties fill a batch.</td></tr>
+            <tr><th scope="row">Daily limit</th><td>500 queries</td><td>A run stops at 480, and records <code>partial</code>. It does not use the last requests.</td></tr>
+            <tr><th scope="row">One batch fails</th><td>Timeout or HTTP error</td><td>The run writes the other batches. The status is <code>partial</code>.</td></tr>
+            <tr><th scope="row">Each batch fails</th><td>Timeout or HTTP error</td><td>The run writes nothing. The status is <code>failed</code>, and the run raises an exception, so that the workflow shows the failure.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">Known limit: the budget is for each run, not for each day</h3>
+        <p>The BLS limit of 500 queries applies to the key for a full day. A run counts only its own queries, so many runs on one day can go above the limit together. A run for all states needs 3,222 counties &times; 4 measures &divide; 50 = 258 queries. One full run is in the limit, but two full runs are not.</p>
+        <p>A count across runs needs a new column in <code>refresh_log</code>. Section 6 does not allow a new column without the approval of the lead. If QDT adds scheduled runs for all states, raise this item. The monthly refresh for the demo uses 13 queries.</p>
+      </div>
+    </section>
+
+    <section id="wp4">
+      <div class="unit-head">
+        <h2>WP-4 &mdash; BLS QCEW data load</h2>
+      </div>
+      <p><span class="role">Owner: Data engineer</span> <span class="chip chip-ok">Complete</span></p>
+      <p>WP-4 gets one CSV file for each county from the QCEW Open Data Access service. It writes the industry employment and wages to <code>qcew_industry</code>. The first load wrote 2,077 rows for 158 counties in 35 seconds.</p>
+
+      <h3>Two corrections to the specification</h3>
+
+      <div class="note warn">
+        <h3 class="note-title">The county CSV has no industry title</h3>
+        <p>Section 6.3 maps <code>industry_title</code> to a QCEW column with the same name. That column does not exist. The file has 42 columns, and <code>industry_code</code> is its only industry field.</p>
+        <p>The titles come from a separate BLS reference file. The run gets this file one time. Each title has a prefix, for example <code>NAICS 23 Construction</code>, and WP-4 removes the prefix. A title is a label, not a measurement. For this reason, if the run cannot get the file, it records the problem and continues.</p>
+      </div>
+
+      <div class="note warn">
+        <h3 class="note-title">A county file has no industry breakdown for all types of ownership together</h3>
+        <p>Only the aggregation level 70 has <code>own_code</code> 0, and that level has only one total for all industries. Each NAICS breakdown has a separate row for each type of ownership.</p>
+        <p>With each type of ownership at the sector level, one NAICS code would occur up to four times for one county and quarter. These rows would collide with the primary key of <code>qcew_industry</code>, and the table would keep only the last type of ownership that it got. That would be an incorrect number, with no error. With only private ownership, there is exactly one row for each sector.</p>
+      </div>
+
+      <h3>What the private scope excludes</h3>
+      <p>Government employment. Measured for 2025 Q4:</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Employment by ownership, 2025 Q4, which shows what the industry section does not include</caption>
+          <thead>
+            <tr><th scope="col">County</th><th scope="col">Private</th><th scope="col">Government</th><th scope="col">Private share</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">District of Columbia (11001)</th><td>512,631</td><td>171,626 federal</td><td>70.6%</td></tr>
+            <tr><th scope="row">Fairfax County, Virginia (51059)</th><td>546,103</td><td>86,312 federal, state and local</td><td>86.4%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">Decision &mdash; approved by the lead, 16 August 2026</h3>
+        <p>The shared data model does <strong>not</strong> get <code>own_code</code>. <code>qcew_industry</code> holds only private ownership.</p>
+        <p>The omission is real, so the reader must see it. The title of the section is <strong>"Private sector industry employment and wages"</strong>, not "Industry employment and wages". A correct label makes a statistic with a limited scope honest. The WP-8 module contract records this rule, so the build cannot forget it.</p>
+      </div>
+
+      <h3>Acceptance criteria</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>WP-4 acceptance criteria and the evidence for each</caption>
+          <thead>
+            <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">The parser continues when a column is not there</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>Four cases. Without the wage column, the parser stores NULL and records it. Without a necessary column, it rejects the file and gives the reason. An empty CSV and a CSV with only a header row return no rows, and do not raise an exception.</td>
+            </tr>
+            <tr>
+              <th scope="row">The log records each rejected row with the county and the reason</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>The live run recorded suppression notes for 146 counties. Each note names the county and the count, for example <code>11001: 5 rows suppressed by BLS disclosure rules</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">The unit tests use the fixture and make no network call</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>18 tests use <code>httpx.MockTransport</code> with the WP-1 fixture.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">WP-4 rejects suppressed cells, and never stores them as zero</h3>
+        <p>QCEW publishes zero where it cannot disclose a value, and marks the row with <code>disclosure_code</code> <code>N</code>. A stored zero would tell a reader that a sector has no employment. WP-4 rejects the row and records the reason.</p>
+      </div>
+    </section>
+
+    <section id="wp5">
+      <div class="unit-head">
+        <h2>WP-5 &mdash; Census ACS data load</h2>
+      </div>
+      <p><span class="role">Owner: Data engineer</span> <span class="chip chip-ok">Complete</span></p>
+      <p>WP-5 gets all counties of a state in one call. It pairs each estimate with its margin of error, and it writes a plain label with each number. The first load wrote 632 rows for 158 counties in 2.9 seconds.</p>
+
+      <h3>Acceptance criteria</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>WP-5 acceptance criteria and the evidence for each</caption>
+          <thead>
+            <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Each stored estimate has a margin of error, or NULL for a jam value</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>Live: <strong>0</strong> jam values stored as numbers in the two columns. 158 NULL margins of error, exactly one for each county, all for the total population.</td>
+            </tr>
+            <tr>
+              <th scope="row">The database holds the plain label, not only the template</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>All four labels are in <code>acs_measure.label</code>. A test makes sure that the stored label is text, not a variable code.</td>
+            </tr>
+            <tr>
+              <th scope="row">The unit tests use the fixture and make no network call</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>21 tests use <code>httpx.MockTransport</code> with the WP-1 fixture.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Two rules for jam values, because the results are different</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>The rule for a jam value, by the column where it occurs</caption>
+          <thead>
+            <tr><th scope="col">Where it occurs</th><th scope="col">Rule</th><th scope="col">Reason</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Margin of error</th><td>Store NULL, and keep the estimate.</td><td>The estimate is correct. Only its precision is not available.</td></tr>
+            <tr><th scope="row">Estimate</th><td>Reject that measure, and record the reason.</td><td>A margin of error can be absent. A measurement that does not exist cannot be shown.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>If WP-5 rejects one measure of a county, it keeps the other three measures.</p>
+
+      <div class="note">
+        <h3 class="note-title">A status code cannot show a bad key</h3>
+        <p>When there is no key, or the key is not valid, the Census API sends <strong>an HTML page with HTTP 200</strong>. A check of the status code only would accept the failed request and read nothing. WP-5 checks the content type. If the type is not JSON, WP-5 fails and names <code>QDT_CENSUS_API_KEY</code> in the log.</p>
+      </div>
+
+      <h3>What the page shows for Fairfax County</h3>
+      <pre><code>Total population                                      1,147,837   no margin of error
+Population 25 years and over with a bachelor degree     253,242   +/- 3,726
+Median household income                                 153,637   +/- 1,635
+Civilian labor force, unemployed                         27,047   +/- 1,450</code></pre>
+    </section>
+
+    <section id="wp6">
+      <div class="unit-head">
+        <h2>WP-6 &mdash; Accessible SVG chart module</h2>
+      </div>
+      <p><span class="role">Owner: Frontend engineer</span> <span class="chip chip-ok">Complete</span></p>
+      <p>Hand-written SVG line and bar charts. The functions are pure: they use no database and no network, and they import nothing from Flask, the query layer or httpx.</p>
+
+      <h3>QDT calculates the contrast, and does not assume it</h3>
+      <p>"We used USWDS colors" is not evidence that a pair of colors passes WCAG 1.4.11. The tests calculate the contrast ratio of each color that the charts use. If an informative color is below its limit, the tests fail.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Measured contrast against white, with the limit for each color</caption>
+          <thead>
+            <tr><th scope="col">Token</th><th scope="col">Function</th><th scope="col">Value</th><th scope="col">Ratio</th><th scope="col">Limit</th><th scope="col">Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">ink</th><td>Printed values</td><td><code>#1b1b1b</code></td><td>17.22:1</td><td>4.5:1 text</td><td><span class="chip chip-ok">Pass</span></td></tr>
+            <tr><th scope="row">blue-60v</th><td>The only data color</td><td><code>#005ea2</code></td><td>6.72:1</td><td>3:1 graphics</td><td><span class="chip chip-ok">Pass</span></td></tr>
+            <tr><th scope="row">gray-cool-60</th><td>Axis lines and ticks</td><td><code>#565c65</code></td><td>6.74:1</td><td>4.5:1 text</td><td><span class="chip chip-ok">Pass</span></td></tr>
+            <tr><th scope="row">gray-cool-20</th><td>Grid lines</td><td><code>#dfe6eb</code></td><td>1.26:1</td><td>&mdash;</td><td><span class="chip chip-warn">Exempt</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The grid line is the honest case. At 1.26:1 it does not pass 3:1, so it is not in the informative set, and a test makes sure of this. If you remove a grid line, no information is lost. For this reason, a grid line is decorative under 1.4.11. No part of the chart depends on it.</p>
+
+      <h3>Acceptance criteria</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>WP-6 acceptance criteria and the evidence for each</caption>
+          <thead>
+            <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">A unit test checks the title, the description and the number of points</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>The test reads the output as XML. It does not use a regular expression, so markup that is not correct fails the test.</td>
+            </tr>
+            <tr>
+              <th scope="row">No import from Flask, the database layer or httpx</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>A test reads the abstract syntax tree of the module, and compares the set of imports.</td>
+            </tr>
+            <tr>
+              <th scope="row">A screen reader reads the chart title and description</th>
+              <td><span class="chip chip-warn">Structure only</span></td>
+              <td>QDT verified the structure: <code>role="img"</code>, <code>&lt;title&gt;</code> first, <code>&lt;desc&gt;</code> second, and <code>aria-labelledby</code> for the two. A test of the announcement needs NVDA, which is WP-11.</td>
+            </tr>
+            <tr>
+              <th scope="row">The chart is readable in grayscale</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>A test makes sure that the chart uses exactly <strong>one</strong> data color, so no meaning depends on the hue. QDT also looked at live data with a grayscale filter.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">Duplicate element ids would break the accessible name</h3>
+        <p>A profile page has many charts. If two charts had the same <code>&lt;title&gt;</code> id, <code>aria-labelledby</code> would point to the first chart, and a screen reader would announce the wrong chart. The ids come from the content of each chart, so the functions stay pure and the ids stay different. A test makes sure that two charts have no shared id.</p>
+      </div>
+
+      <div class="note warn">
+        <h3 class="note-title">Live data showed a gap in the stored data</h3>
+        <p>The first preview showed nothing for Fairfax County. The live acceptance run of WP-3 used ten counties as a sample, and nobody ran it again for the full scope. For this reason, 148 of 158 counties had no unemployment data. All tests passed, because the tests use fixtures.</p>
+        <p>QDT then loaded LAUS for the full scope: 10,744 rows, 158 of 158 counties, reference periods 2025-01 to 2026-06. A fixture proves that the parser works. Only real data proves that the database has the data.</p>
+      </div>
+    </section>
+
+    <section id="wp7">
+      <div class="unit-head">
+        <h2>WP-7 &mdash; USWDS build and base templates</h2>
+      </div>
+      <p><span class="role">Owner: Frontend engineer</span> <span class="chip chip-ok">Complete</span></p>
+      <p>USWDS 3.13.0, compiled with <code>@uswds/compile</code> 1.3.2. The build makes 2,598 files: the stylesheet, four font families and the icon set.</p>
+
+      <div class="note warn">
+        <h3 class="note-title">The specification gives a package that does not exist</h3>
+        <p>Section 4.3 lists <code>uswds-compile</code>. The registry sends 404. The real package has a scope: <code>@uswds/compile</code>, now 1.3.2. It includes Gulp 5.0.1, as the note in the specification says.</p>
+      </div>
+
+      <div class="note warn">
+        <h3 class="note-title">The criterion for a clean build found a broken build</h3>
+        <p>On a checkout without <code>app/static</code>, the documented build command failed:</p>
+        <pre><code>Error: ENOENT: no such file or directory,
+scandir '.../app/static/img/usa-icons'
+'compile' errored after 30 ms</code></pre>
+        <p>The sprite step reads an icon folder that exists only after the copy of the assets. Git ignores <code>app/static</code>, because it is build output. For this reason, <strong>each new clone starts without it</strong>, and the build worked only on a computer that ran <code>init</code> before. A new person in the team would see this failure on the first day.</p>
+        <p>QDT made <code>npm run build</code> a sequence that copies the assets before it compiles. Two clean builds now make 2,598 files with the same digest.</p>
+      </div>
+
+      <h3>Acceptance criteria</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>WP-7 acceptance criteria and the evidence for each</caption>
+          <thead>
+            <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">The headings go h1, h2, h3, with no level skipped</th><td><span class="chip chip-ok">Met</span></td><td>A test examines a built page. The same check found a problem in this build record before.</td></tr>
+            <tr><th scope="row">The page has exactly one h1</th><td><span class="chip chip-ok">Met</span></td><td>A test examines the built output.</td></tr>
+            <tr><th scope="row">Each page passes the automatic check with zero violations</th><td><span class="chip chip-ok">Met</span></td><td>WP-9 closed this criterion. After QDT corrected one real defect, pa11y-ci passed 4 of 4 URLs, and axe found 0 violations on the same four pages.</td></tr>
+            <tr><th scope="row">The page works when JavaScript is off</th><td><span class="chip chip-ok">Met</span></td><td>No inline handlers, no javascript URLs, and each script is deferred. Each control is a native element. The content is in the HTML. On the static site, the selector script is the only exception, and the list of all counties replaces it (C.25).</td></tr>
+            <tr><th scope="row">A clean checkout makes the same output</th><td><span class="chip chip-ok">Met</span></td><td>Two builds without <code>app/static</code>: 2,598 files, with the same SHA-256 digest.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The government banner</h3>
+      <p>The task list of WP-7 asks for the USWDS banner. The text of the banner says that the site is an official website of the United States government. Demo A1 is a work sample of a private company, so that text is not true for this page.</p>
+      <p>Specification section 2.2 already excludes the Digital Analytics Program for this reason: <em>"DAP belongs on federal public websites only. This demo is not a federal website."</em> The same reason applies to the banner, because the banner makes the claim in words.</p>
+      <p>In August 2026, the banner component stayed, with an honest text. On 28 December 2026, a plain notice replaced the component (C.21). The reason is that the look of the banner also tells a reader that the site belongs to the government. The notice says:</p>
+      <pre><code>Quantitative Data Technologies (QDT) made this demonstration with public
+data. This site is not a website of the United States government.</code></pre>
+      <p>A test makes sure that the text of the official banner never occurs, and that the page has no banner component.</p>
+      <div class="note">
+        <h3 class="note-title">Approved by the lead, 16 August 2026</h3>
+        <p>The banner region kept the honest text. At the same time, QDT removed the last line of the footer, "This page is a work sample, not a contract deliverable". The banner already said what the page is, and the same sentence at the bottom of each page gave the reader no new information.</p>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">The page needs no JavaScript to show its data</h3>
+        <p>The notice is static, not an accordion. The selector is a native <code>select</code>, and the USWDS script is deferred. When JavaScript is off, the reader still gets all the data. For this reason, the manual check of level 6 passes by design.</p>
+      </div>
+    </section>
+
+    <section id="wp8">
+      <div class="unit-head">
+        <h2>WP-8 &mdash; Routes, county selector, and page assembly</h2>
+      </div>
+      <p><span class="role">Owner: Application engineer</span> <span class="chip chip-ok">Complete</span></p>
+      <p>The routes join the query layer, the chart module and the templates into a demo that works. On the static site, each route is a file (C.19).</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Routes, verified on the application</caption>
+          <thead>
+            <tr><th scope="col">Route</th><th scope="col">Returns</th><th scope="col">Static file</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>GET /</code></th><td>The county selector, 158 counties. HTTP 200.</td><td><code>index.html</code></td></tr>
+            <tr><th scope="row"><code>GET /?fips=51059</code></th><td>A redirect to the profile address. HTTP 302. Only on the server.</td><td>The selector script opens the profile.</td></tr>
+            <tr><th scope="row"><code>GET /county/51059/</code></th><td>The profile page, with four sections. HTTP 200.</td><td><code>county/51059/index.html</code></td></tr>
+            <tr><th scope="row"><code>GET /county/99999/</code></th><td>A helpful page for an unknown county. HTTP 404.</td><td><code>404.html</code>, which GitHub Pages sends with HTTP 404</td></tr>
+            <tr><th scope="row"><code>GET /health.json</code></th><td>The last refresh of each source, as JSON. HTTP 200.</td><td><code>health.json</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Acceptance criteria</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>WP-8 acceptance criteria and the evidence for each</caption>
+          <thead>
+            <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">The selector works with only a keyboard</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>A native <code>select</code> with a submit button and a label. Tests make sure that there is no <code>role="listbox"</code>, no <code>role="combobox"</code> and no inline handler. For this reason, no code of QDT can break the keyboard operation.</td>
+            </tr>
+            <tr>
+              <th scope="row">The profile page shows for a county with complete data</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>Fairfax County: one h1, four sections, three charts with <code>role="img"</code>, four tables with captions, and seven vintage lines.</td>
+            </tr>
+            <tr>
+              <th scope="row">The profile page shows for a county without QCEW data</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>QDT did the live test of section 12.3. QDT deleted the QCEW rows of Craig County, and the page still showed. The industry section showed a plain message, and the other two charts and the population table did not change. Then QDT put the rows back.</td>
+            </tr>
+            <tr>
+              <th scope="row">An unknown FIPS code returns HTTP 404 and a helpful page</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>The page says what went wrong, gives a link to the county selector, and explains the form of a FIPS code.</td>
+            </tr>
+            <tr>
+              <th scope="row">No route calls a federal API</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>A test replaces the send and request methods of the HTTP client with a failure, and then it opens each route. A second test reads the imports of the module.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">The selector shows 158 counties, not 3,222</h3>
+        <p>The county table has all counties of the United States, but the demo loads data for three states. A selector with no filter would show 3,222 counties, and 3,064 of them would open a page with no data. <code>list_counties(with_data=True)</code> shows only the counties that have one or more observations from a source. Fairfax County is the default selection (specification section 2.1).</p>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">Tests now make sure of the two label rules</h3>
+        <p>The industry section has the title "Private sector industry employment and wages", and a sentence says that it does not include government employment. Each axis label names the measure, not the unit: "Unemployment rate (percent of labor force)", not "Percent".</p>
+        <p>Before, the module contract gave these two rules only as text. Now a test examines each rule. A further test fails if a label with only <code>&gt;Percent&lt;</code> occurs again.</p>
+      </div>
+
+      <h3>The data tables are in a native disclosure</h3>
+      <p>Each section with a chart also has a data table, because specification section 8 tells the team to give the reader the exact values. The tables of the two monthly series have 18 or 19 rows each. With three tables open, the page was 5,089 pixels tall.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Effect of closed chart tables on the profile of Fairfax County</caption>
+          <thead>
+            <tr><th scope="col">State</th><th scope="col">Page height</th><th scope="col">Change</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Tables open</th><td>5,089 px</td><td>&mdash;</td></tr>
+            <tr><th scope="row">Tables closed</th><td>2,847 px</td><td>44 percent shorter</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The rule: a table that goes <em>with</em> a chart is closed, and a table that <em>is</em> the presentation stays open. All three sections with a chart get a disclosure. The population table has four rows and no chart, so a closed table would hide the content, not a second view of it.</p>
+
+      <div class="note">
+        <h3 class="note-title">QDT selected native details on purpose</h3>
+        <p>With a JavaScript toggle, the reader could not get to the data when scripts are off. Section 12.6 does not allow this, and it would be a real Section 508 failure. The county selector avoids the same problem with a native <code>select</code>, not a custom widget.</p>
+        <p><code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code> need no script. The browser gives the keyboard operation and the open or closed state. Each row stays in the HTML when the disclosure is open or closed, and tests make sure of this.</p>
+        <p>The summary names its content: "Data table, 18 rows". It does not name an action. "Show data table" is not correct when the table is open. The assistive technology announces the state, so the label does not need to give it.</p>
+      </div>
+
+      <div class="note warn">
+        <h3 class="note-title">One disadvantage</h3>
+        <p>The search in a browser page (Ctrl+F) works in different ways on a closed <code>&lt;details&gt;</code> in different browsers. A reader who searches for a specific number possibly cannot find it while the table is closed. The values are in the document in the two states, so this is a browser behavior and not a conformance problem. But it is the real cost of the change.</p>
+      </div>
+
+      <p>Specification section 12.6 now says what is guaranteed: <em>"Every page renders. Every chart shows. Every data table is present and reachable without JavaScript, whether or not it is expanded by default."</em> Approved by the lead, 16 August 2026.</p>
+
+      <h3>Data that is not current</h3>
+      <p>Section 10.1 tells the team to show a notice when the data is older than <code>CACHE_MAX_AGE_HOURS</code>. The vintage line of each section shows the notice, and <code>health.json</code> shows a <code>stale</code> flag for each source. For a source that never ran, it shows <code>null</code>, not an invented date. The site workflow uses 1,080 hours, because the data refresh runs each month.</p>
+    </section>
+
+    <section id="wp9">
+      <div class="unit-head">
+        <h2>WP-9 &mdash; Deployment and continuous integration</h2>
+      </div>
+      <p><span class="role">Owner: Application engineer</span> <span class="chip chip-ok">Complete</span></p>
+      <p>Workflows that stop the deploy when a test fails or the accessibility check finds a violation. Security headers on each response of the server, and the same policies as meta elements on the static site. The runbook.</p>
+
+      <div class="note warn">
+        <h3 class="note-title">axe found a real defect that pa11y passed</h3>
+        <p>Two engines run, because they do not find the same defects. On the first check, pa11y passed four of four URLs, and axe found <code>scrollable-region-focusable</code> three times on each profile page.</p>
+        <p>The chart containers scrolled horizontally, but the keyboard could not get to them. A reader with only a keyboard could not scroll to see the right end of a chart. This is a real WCAG 2.1.1 failure, and a mouse user does not see it.</p>
+        <p>QDT corrected the cause, not the symptom. The SVG now fits its column, so there is no scroll region. This also passes the check at 320 pixels of section 12.6, which a fixed chart of 740 pixels would fail. The data tables must still scroll, so their containers can now get the focus, and they have an accessible name.</p>
+        <p>This was the second time in this build that the real system showed a problem that the tests did not find. Section 12.4 says that an automatic check finds approximately one third of the defects. The engine is also important.</p>
+      </div>
+
+      <h3>Accessibility check</h3>
+      <p>In August 2026, the project ran pa11y-ci and <code>@axe-core/cli</code> separately, on four pages:</p>
+      <pre><code>pa11y-ci   4/4 URLs passed, 0 errors
+axe        0 violations across 4 pages
+npm run scan   exit code 0</code></pre>
+      <p>Since 28 December 2026, the reusable workflow of the <code>showcase-template</code> repository runs pa11y-ci with the axe engine and the HTML_CodeSniffer engine (C.20). It checks 40 pages of the built site. Then it checks the selector and the Fairfax County page again at 320 and 640 pixels wide. The project does not need <code>@axe-core/cli</code>, <code>chromedriver</code> or <code>tools/run-axe.mjs</code> now, so QDT removed them.</p>
+
+      <h3>Acceptance criteria</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>WP-9 acceptance criteria and the evidence for each</caption>
+          <thead>
+            <tr><th scope="col">Criterion</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">A pull request cannot merge while a check fails</th>
+              <td><span class="chip chip-stop">Not met</span></td>
+              <td>The workflows run on each pull request, but a workflow cannot make itself necessary. The repository is public now, so GitHub allows a ruleset. The owner of the repository has not set it yet. The runbook gives the steps.</td>
+            </tr>
+            <tr>
+              <th scope="row">The deployed demo serves only on HTTPS</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>GitHub Pages serves <code>quantdt.github.io</code> only on HTTPS, and <code>github.io</code> is on the HSTS preload list of the browsers.</td>
+            </tr>
+            <tr>
+              <th scope="row">With the runbook, a new person can deploy without help</th>
+              <td><span class="chip chip-ok">Met</span></td>
+              <td>Setup, the data refresh, the deploy, the checks and the recovery. A table gives the correction for each error that this build caused.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Security headers</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>Headers on each response of the server, verified on the application</caption>
+          <thead>
+            <tr><th scope="col">Header</th><th scope="col">Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Strict-Transport-Security</th><td><code>max-age=31536000; includeSubDomains; preload</code> &mdash; one year</td></tr>
+            <tr><th scope="row">Content-Security-Policy</th><td><code>default-src 'self'</code>, with no unsafe source and no third-party origin</td></tr>
+            <tr><th scope="row">X-Content-Type-Options</th><td><code>nosniff</code></td></tr>
+            <tr><th scope="row">X-Frame-Options</th><td><code>DENY</code></td></tr>
+            <tr><th scope="row">Referrer-Policy</th><td><code>no-referrer</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The policy has no <code>unsafe-inline</code>, because the application needs none: there is no inline script, no inline style and no third-party asset. A test examines the two parts: the policy forbids them, and the pages have none. A policy that the page breaks is worse than no policy, because it hides the problem.</p>
+
+      <p>The server sends HSTS only on HTTPS. A browser ignores HSTS on HTTP, and HSTS on localhost would force HTTPS for all projects on that computer.</p>
+
+      <p>GitHub Pages cannot send headers (C.24). Each page has the Content Security Policy and the referrer policy in meta elements. A meta policy cannot hold <code>frame-ancestors</code>, so the static site does not have it.</p>
+
+      <div class="note stop">
+        <h3 class="note-title">One acceptance criterion is not met</h3>
+        <p>"A pull request cannot merge while any check fails" needs a ruleset on <code>main</code>. In August 2026, the repository was private, and GitHub did not allow a ruleset on that plan. Now the repository is public, so the owner can set the ruleset. Until then, the workflows report, but they do not block.</p>
+        <p>QDT records this criterion as not met. Some criteria show as met only because of a workflow file that cannot block a merge. A reviewer looks for this type of claim.</p>
+      </div>
+
+      <h3>Current versions</h3>
+      <p>A pinned version is a decision that gets old. <code>tools/check_versions.py</code> compares each pin with the registry, and each runtime with its end-of-life date. It shows the difference between an old version and a version that QDT keeps on purpose.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Version check, 16 August 2026</caption>
+          <thead>
+            <tr><th scope="col">Component</th><th scope="col">Pinned</th><th scope="col">Latest</th><th scope="col">Verdict</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Node.js</th><td>20</td><td>24 LTS</td><td><span class="chip chip-stop">Was end of life</span> upgraded to 24</td></tr>
+            <tr><th scope="row">pandas</th><td>2.3.3</td><td>&mdash;</td><td><span class="chip chip-ok">Removed</span> no code imports it</td></tr>
+            <tr><th scope="row">chromedriver</th><td>148.0.4</td><td>152.0.0</td><td><span class="chip chip-warn">Held back</span> matched to the Chromium of Puppeteer. Removed on 28 December 2026.</td></tr>
+            <tr><th scope="row">python-dotenv</th><td>1.2.3</td><td>1.2.3</td><td><span class="chip chip-ok">Current</span></td></tr>
+            <tr><th scope="row">PostgreSQL</th><td>17</td><td>17.11</td><td><span class="chip chip-ok">Current</span> supported to Nov 2029</td></tr>
+            <tr><th scope="row">Python</th><td>3.13</td><td>3.13.15</td><td><span class="chip chip-ok">Current</span> supported to Oct 2029</td></tr>
+            <tr><th scope="row">All other pins</th><td colspan="2">13 pins</td><td><span class="chip chip-ok">Current</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">QDT removed pandas, and did not upgrade it</h3>
+        <p>QDT held back the pin of pandas 2 because of a predicted risk. The risk was that the new default string type and the copy-on-write behavior of pandas 3 could change how WP-4 reads CSV files. QDT tested the prediction, and it was wrong for two reasons.</p>
+        <p>pandas 3.0.5 read the live QCEW data with the same result: 55 rows, with the same values. Then the second reason became clear: <strong>no part of the application imports pandas</strong>. The only CSV source is read with <code>csv.DictReader</code> from the standard library.</p>
+        <p>The declaration added pandas, numpy and three transitive packages, approximately 95 MB, to the install and to the SBOM, with no benefit. QDT removed it. Then QDT ran the three data loads again on the live BLS and Census APIs, and QCEW returned the same values byte for byte.</p>
+        <p>The note about the hold came from the release notes. A reason like that sounds correct, so a review accepts it, and nobody checks it. A version check that compares only numbers would never find this problem.</p>
+      </div>
+
+      <p>Node 20 was the only real problem. Its support had ended, so it got no security patches. Also, the deliverables of this project include an attestation that the owner of the company signs. QDT upgraded to Node 24 LTS.</p>
+
+      <p>QDT checked the Windows 10 condition, and did not assume it. PostgreSQL 17 has support to November 2029. The reason of section 4.4 is still correct, so QDT continues to refuse PostgreSQL 18.</p>
+
+      <div class="note">
+        <h3 class="note-title">The workflows since 28 December 2026</h3>
+        <p>The <strong>Tests</strong> workflow runs pytest with PostgreSQL 17 at each push and each pull request. The <strong>Data refresh</strong> workflow runs each month, and only its load job gets the API keys. The <strong>Site</strong> workflow builds, checks and deploys the site. The <strong>Docs style</strong>, <strong>Secret scan</strong> and <strong>SBOM</strong> workflows come from the template. The deploy job of August 2026, which failed on purpose, is not necessary now, so QDT removed it.</p>
+      </div>
+    </section>
+
+    <section id="wp10">
+      <div class="unit-head">
+        <h2>WP-10 &mdash; Documentation set</h2>
+      </div>
+      <p><span class="role">Owner: Technical writer</span> <span class="chip chip-ok">Complete</span></p>
+      <p>Seven of the nine documents of specification section 11 are complete. The other two describe tests that did not occur yet, and nobody can write them honestly before the tests.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Documents of WP-10</caption>
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Document</th><th scope="col">Owner</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">5</th><td>Quality Control Plan</td><td>Lead</td><td><span class="chip chip-ok">v2.0</span></td></tr>
+            <tr><th scope="row">6</th><td>Transition-Out Plan</td><td>Lead</td><td><span class="chip chip-ok">v2.0</span></td></tr>
+            <tr><th scope="row">7</th><td>Software Bill of Materials</td><td>Application engineer</td><td><span class="chip chip-ok">v2.0, made by a tool</span></td></tr>
+            <tr><th scope="row">8</th><td>Secure Software Development Attestation</td><td>Owner of the company</td><td><span class="chip chip-warn">Prepared, not signed</span></td></tr>
+            <tr><th scope="row">9</th><td>Vulnerability Disclosure Policy</td><td>Lead</td><td><span class="chip chip-ok">v2.0</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>A tool makes the SBOM, and QDT first made the tool honest</h3>
+      <p>Section 11 tells the team to make the Software Bill of Materials from the build, and never to write it by hand. Two generators do the work: <code>cyclonedx-bom</code> for Python, and <code>@cyclonedx/cyclonedx-npm</code> for Node.js. <code>tools/generate_sbom.py</code> joins their output into one CycloneDX 1.6 document.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Software Bill of Materials, 28 December 2026</caption>
+          <thead>
+            <tr><th scope="col">Scope</th><th scope="col">Components</th><th scope="col">Meaning</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Ships</th><td>25</td><td>In the deployed site: the Python runtime packages, and USWDS. The build copies the compiled output of USWDS into <code>app/static</code>.</td></tr>
+            <tr><th scope="row">Build or test only</th><td>403</td><td>In the repository, but not in the deployed site. In August 2026 there were 570. The removal of the scanner packages decreased the number.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>The difference between the two scopes is important. A flat list of all components would show a delivered product that is much larger than the real one. Each component has a <code>qdt:scope</code> property. The tool scans the Python components in a temporary environment with only the runtime dependencies. For this reason, a development tool cannot get into the list of delivered components by accident.</p>
+
+      <div class="note warn">
+        <h3 class="note-title">A Windows locale bug returned success and no data</h3>
+        <p>The first run of the generator gave nothing, and its exit code was 0.</p>
+        <p><code>subprocess.run(..., text=True)</code> decodes the output with the codec of the locale, which is cp1252 on this computer. The SBOM has a byte from a package description that cp1252 cannot decode. The reader thread stopped, <code>stdout</code> was <code>None</code>, and the return code stayed 0.</p>
+        <p>A fixed UTF-8 encoding corrected the problem. The type of failure is important: a build step that reports success but loses its output can get into a release. If the merge had accepted an empty list of components, the project would have published an SBOM with no components. Its own tests would have passed.</p>
+      </div>
+
+      <div class="note warn">
+        <h3 class="note-title">When Word opened the specification, an amendment broke</h3>
+        <p>Between two runs of the generator, amendment C.10 changed from applied to <em>not found</em>, but nobody had changed C.10. The base document was 1,584 bytes larger.</p>
+        <p>Word had opened the base document. Its grammar check put an empty <code>&lt;w:proofErr w:type="gramStart"/&gt;</code> marker in the sentence of the amendment. The text runs on the two sides of the marker had the same format, but the marker stopped the merge of the runs. For this reason, the phrase was not continuous, and the match failed.</p>
+        <p>The text of the document did not change: 1,107 paragraphs against 1,108, with a difference of one blank line, and the same zip members. A reader could see no change.</p>
+        <p>The generator now removes the <code>proofErr</code> and <code>lastRenderedPageBreak</code> markers before it merges the runs. The two markers are editorial, they have no content, and Word makes them again. Their removal changes nothing that a reader sees, and the match works after each save.</p>
+        <p>The script found the problem itself. It reported <em>not found</em> and printed a warning. It did not silently make a document without one amendment. This behavior is more important than the correction. A generator that fails clearly when its input changes is the only reason that QDT saw the problem.</p>
+      </div>
+
+      <h3>Document 8 is prepared, and not signed on purpose</h3>
+      <p>The Secure Software Development Attestation has legal effect. The document gives the evidence for each practice of the CISA Common Form, so that the signer can check it. The signature block is empty. Since OMB M-26-05, the document is optional (C.26).</p>
+
+      <p>Section 3 of that document lists what the signer must decide before the signature:</p>
+      <ul>
+        <li>There is no administratively separate build environment. One developer controls the repository and the workflows.</li>
+        <li>There is no automatic vulnerability scanning. The project checks if the versions are current, but it does not check for CVEs. A current package can have a vulnerability.</li>
+        <li>The checks cannot block a merge yet, because the ruleset on <code>main</code> is not set.</li>
+        <li>There is no Section 508 conformance test yet.</li>
+        <li>The repository does not show multi-factor authentication. The signer must confirm it.</li>
+      </ul>
+
+      <div class="note stop">
+        <h3 class="note-title">A test protects the signature block</h3>
+        <p>A person who changes the file can delete the notice at the top of the document. For this reason, the test does not read the notice. It reads the signature table, and it fails if the name, title, signature or date field has a value.</p>
+        <p>QDT put a name in the block, saw the test fail, and then removed the name. A guard that nobody has seen fail is not a guard.</p>
+      </div>
+
+      <h3>Two documents cannot be written yet</h3>
+      <p>The Accessibility Conformance Report and the Section 508 test results report on a Trusted Tester test that did not occur yet. A document written now would describe results that do not exist.</p>
+      <p>A test fails if a document of the set claims Section 508 or WCAG conformance. The automatic checks pass, but they find only part of the defects. A conformance claim from a check only is the failure that the process of this project must prevent.</p>
+
+      <h3>What the tests examine</h3>
+      <p>In August 2026, this unit added 32 tests, and the suite had 275 tests. They examine the format of the SBOM, its tools, the scope of each component, and the absence of pandas. They also examine the owner and the version history of each document, and the response time of the disclosure policy. Other tests examine the gaps in the quality plan, and the absence of conformance claims. On 28 December 2026, the static site work added tests, and the suite now has 304 tests.</p>
+    </section>
+
+    <section id="wp11">
+      <div class="unit-head">
+        <h2>WP-11 &mdash; Accessibility test</h2>
+      </div>
+      <p><span class="role">Owner: Accessibility tester</span> <span class="chip chip-warn">Certification in progress</span></p>
+      <p>The tester started the Trusted Tester 5.1 course on 16 August 2026. Until a certified tester completes the process, nobody can write documents 1 and 2, and nobody can make a Section 508 conformance claim.</p>
+
+      <h3>The manual checks of section 12.6, done early</h3>
+      <p>Four of the six checks of section 12.6 need no certification, so QDT did them early. They found a defect.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Section 12.6 Level 6 manual functional checks</caption>
+          <thead>
+            <tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Mobile width, 320 pixels</th><td><span class="chip chip-ok">Pass</span></td><td>The document scroll width is 320, with no horizontal scroll. The chart fits in 288 pixels. <strong>This check failed on the first run.</strong> See below.</td></tr>
+            <tr><th scope="row">Zoom, 200 percent</th><td><span class="chip chip-ok">Pass</span></td><td>Tested at a viewport of 640 pixels, which agrees with 200 percent zoom in a window of 1280 pixels. No horizontal scroll, and hidden overflow cuts nothing. A person must confirm this with the real zoom of a browser.</td></tr>
+            <tr><th scope="row">Keyboard only</th><td><span class="chip chip-ok">Pass</span></td><td>No positive tabindex, nothing removed from the tab order, no inline handler, and the browser operates the disclosure. A person must still check the full keyboard operation.</td></tr>
+            <tr><th scope="row">No JavaScript</th><td><span class="chip chip-ok">Pass</span></td><td>No script in the main content. Each value is in the HTML.</td></tr>
+            <tr><th scope="row">Screen reader</th><td><span class="chip chip-warn">A person must do it</span></td><td>A person must use NVDA or VoiceOver. The tests make sure that the information exists and has the correct associations. Each chart has a title, a description and an <code>aria-labelledby</code> that resolves. Each table has a caption and scoped headers.</td></tr>
+            <tr><th scope="row">Grayscale</th><td><span class="chip chip-warn">A person must do it</span></td><td>Only a person can decide if the page is readable. The tests make sure that no meaning depends only on color: each chart shows one series, and each value is also in a table.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note warn">
+        <h3 class="note-title">The check at 320 pixels found a defect that the two engines did not find</h3>
+        <p>At 320 pixels, the population and income table was wider than its container, and the container could not get the focus. A reader with only a keyboard could not scroll to the columns outside the screen. This was the same <code>scrollable-region-focusable</code> failure that axe found on the charts, on a different element.</p>
+        <p>The two engines did not see it, and that was correct. The table is not too wide until approximately 360 pixels, and each check ran at the width of a desktop. The defect occurred only at the screen size that nobody tested.</p>
+        <p>The cause was narrow. When axe found the chart regions in WP-9, the correction went into the <code>chart_with_table</code> macro. The population table has no chart, so the template writes it by hand, and it did not get the correction.</p>
+        <p>QDT made two changes. QDT corrected the template, and the checks now also run at 320 and 640 pixels wide. For this reason, the blind spot is closed, not only the one defect.</p>
+        <p>The test examines the rule, not the one case. <em>Each</em> scroll container must be able to get the focus and must have a name, whatever made it. QDT removed the correction of the template for a moment, and saw the test fail.</p>
+      </div>
+
+      <h3>What the certification lets QDT do</h3>
+      <ul>
+        <li>Document 1, the Accessibility Conformance Report in VPAT 2.5 Rev 508</li>
+        <li>Document 2, the Section 508 test results under Trusted Tester 5.1</li>
+        <li>The remediation log of section 13</li>
+        <li>The only conformance claim that this project can make</li>
+      </ul>
+      <p>Until then, a test fails if a document of the set claims Section 508 or WCAG conformance.</p>
+    </section>
+
+    <section id="dictionary">
+      <h2>Data dictionary</h2>
+      <p>This section adds up the work of all units. It shows each table that the application stores, with its source and its primary key. <code>docs/data-dictionary.md</code> gives the full detail of each field. The summary follows.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>The five tables of specification section 6</caption>
+          <thead>
+            <tr>
+              <th scope="col">Table</th>
+              <th scope="col">Source</th>
+              <th scope="col">Primary key</th>
+              <th scope="col">Written by</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>county</code></th><td>Census county list</td><td><code>fips</code></td><td>Seed script</td></tr>
+            <tr><th scope="row"><code>laus_observation</code></th><td>BLS LAUS, monthly</td><td><code>fips</code>, <code>period_year</code>, <code>period_month</code>, <code>measure_code</code></td><td>WP-3</td></tr>
+            <tr><th scope="row"><code>qcew_industry</code></th><td>BLS QCEW, quarterly</td><td><code>fips</code>, <code>year</code>, <code>quarter</code>, <code>naics_code</code></td><td>WP-4</td></tr>
+            <tr><th scope="row"><code>acs_measure</code></th><td>Census ACS 5-Year, annual</td><td><code>fips</code>, <code>year</code>, <code>variable_id</code></td><td>WP-5</td></tr>
+            <tr><th scope="row"><code>refresh_log</code></th><td>Each data load</td><td><code>id</code></td><td>WP-3, WP-4, WP-5</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>LAUS measure codes</h3>
+      <p>The series identifier is <code>LAUCN</code>, then the county FIPS code of five characters, then <code>00000000</code>, then the measure code of two characters. QDT verified it on the live API on 16 August 2026 with <code>LAUCN510590000000003</code>.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Measure codes, and the unit of each code</caption>
+          <thead>
+            <tr><th scope="col">Code</th><th scope="col">Meaning</th><th scope="col">Unit</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>03</code></th><td>Unemployment rate</td><td>Percent</td></tr>
+            <tr><th scope="row"><code>04</code></th><td>Unemployment level</td><td>Persons</td></tr>
+            <tr><th scope="row"><code>05</code></th><td>Employment level</td><td>Persons</td></tr>
+            <tr><th scope="row"><code>06</code></th><td>Labor force level</td><td>Persons</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Jam values in the margin of error</h3>
+      <p>When the Census API cannot calculate a margin of error, it sends a negative sentinel value, which is a jam value. Confirmed for Fairfax County, ACS 2024:</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>ACS 2024 estimates and margins of error for Fairfax County, Virginia (51059)</caption>
+          <thead>
+            <tr><th scope="col">Variable</th><th scope="col">Label</th><th scope="col">Estimate</th><th scope="col">Margin of error</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row"><code>B01003_001E</code></th><td>Total population</td><td>1,147,837</td><td><code>-555555555</code> &mdash; controlled</td></tr>
+            <tr><th scope="row"><code>B19013_001E</code></th><td>Median household income</td><td>153,637</td><td>1,635</td></tr>
+            <tr><th scope="row"><code>B23025_005E</code></th><td>Civilian labor force, unemployed</td><td>27,047</td><td>1,450</td></tr>
+            <tr><th scope="row"><code>B15003_022E</code></th><td>Bachelor degree, 25 and over</td><td>253,242</td><td>3,726</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note">
+        <h3 class="note-title">Storage rule &mdash; approved by the lead, 16 August 2026</h3>
+        <p>Measured across all 133 Virginia counties: <strong>each county</strong> sends a jam value for the total population. No county sends one for the other three variables. One variable of four always has a jam value.</p>
+        <p>The Census Bureau controls the population counts to independent totals, so these counts have no margin of error. WP-5 stores NULL for each jam value, and never stores one as a number. When the value is NULL, WP-8 shows no margin of error.</p>
+        <p>The WP-5 acceptance criterion now has this text:</p>
+        <p><em>Every stored estimate has a matching margin of error value, or NULL where the Census API returns a jam value.</em></p>
+      </div>
+    </section>
+
+    <section id="appendixb">
+      <h2>Verification log</h2>
+      <p>Specification Appendix B tells the team to check each item before Day&nbsp;1, and to record the date of each check in the data dictionary.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Appendix B checklist before the build</caption>
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Item</th><th scope="col">Result</th><th scope="col">Date</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>Register for the BLS Public Data API v2 key</td><td><span class="chip chip-ok">Done</span> a live call returns <code>REQUEST_SUCCEEDED</code></td><td>16 Aug 2026</td></tr>
+            <tr><th scope="row">2</th><td>Register for the Census Data API key</td><td><span class="chip chip-ok">Done</span> a live call returns JSON</td><td>16 Aug 2026</td></tr>
+            <tr><th scope="row">3</th><td>Verify the LAUS series identifier pattern</td><td><span class="chip chip-ok">Done</span> returns data</td><td>16 Aug 2026</td></tr>
+            <tr><th scope="row">4</th><td>Verify the QCEW CSV endpoint pattern</td><td><span class="chip chip-ok">Done</span> newest quarter 2025 Q4</td><td>16 Aug 2026</td></tr>
+            <tr><th scope="row">5</th><td>Verify the current ACS 5-Year end year</td><td><span class="chip chip-ok">Done</span> 2024 is the newest</td><td>16 Aug 2026</td></tr>
+            <tr><th scope="row">6</th><td>Verify the current USWDS 3.x release version</td><td><span class="chip chip-ok">Done</span> 3.13.0 pinned</td><td>16 Aug 2026</td></tr>
+            <tr><th scope="row">7</th><td>Verify the PostgreSQL 17 minor version</td><td><span class="chip chip-ok">Done</span> 17.11 installed</td><td>16 Aug 2026</td></tr>
+            <tr><th scope="row">8</th><td>Verify the major versions that cloud.gov supports</td><td><span class="chip chip-idle">Not applicable</span> QDT cannot get a cloud.gov account. The runbook gives the steps for an agency.</td><td>28 Dec 2026</td></tr>
+            <tr><th scope="row">9</th><td>Enrol in DHS Trusted Tester training</td><td><span class="chip chip-stop">Open</span> WP-11 needs it</td><td>&mdash;</td></tr>
+            <tr><th scope="row">10</th><td>Confirm that the demo host supports HTTPS and HSTS</td><td><span class="chip chip-ok">Done</span> GitHub Pages serves only on HTTPS, and <code>github.io</code> is on the HSTS preload list</td><td>28 Dec 2026</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="deviations">
+      <h2>Deviations from the specification</h2>
+      <p>Each item below is different from the specification as written, and each is a decision. The Quality Control Plan and the Transition-Out Plan both refer to this list. The data dictionary gives the full list, with the amendments of 28 December 2026.</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>Where this build is different from the specification, and why</caption>
+          <thead>
+            <tr>
+              <th scope="col">Area</th>
+              <th scope="col">The specification says</th>
+              <th scope="col">This build uses</th>
+              <th scope="col">Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Python</th><td>3.12</td><td>3.13</td><td>The only compiled dependency has a cp313 Windows wheel, so no build tools are necessary.</td></tr>
+            <tr><th scope="row">Database URL</th><td><code>DATABASE_URL</code></td><td><code>POSTGRES_DATABASE_URL</code></td><td>No collision with the SQL Server settings, or with the value that Cloud Foundry adds at the deploy.</td></tr>
+            <tr><th scope="row">API key names</th><td><code>BLS_API_KEY</code>, <code>CENSUS_API_KEY</code></td><td>The prefix <code>QDT_</code> on the two names</td><td>No collision with personal key registrations on the computer of a developer.</td></tr>
+            <tr><th scope="row">pandas</th><td>Latest stable</td><td>Not used</td><td>No code imports it. <code>csv.DictReader</code> reads the QCEW files.</td></tr>
+            <tr><th scope="row">TLS</th><td>No rule</td><td><code>truststore</code> added</td><td>Antivirus software that examines TLS traffic stops the certifi verification of each federal API call.</td></tr>
+            <tr><th scope="row"><code>FLASK_ENV</code></th><td>Necessary, Flask reads it</td><td>Kept, only as an application value</td><td>Flask 2.3 removed the variable. Flask 3.x reads <code>FLASK_DEBUG</code>.</td></tr>
+            <tr><th scope="row">WP-2 SSL</th><td>The connection uses SSL</td><td>Only on the deployed server</td><td>The local EDB PostgreSQL server has SSL off.</td></tr>
+            <tr><th scope="row">Sections 6.3, 6.4</th><td>No primary key</td><td>Natural keys added</td><td>The WP-4 and WP-5 upserts need them.</td></tr>
+            <tr><th scope="row">Section 6.4</th><td>Each estimate has a margin of error</td><td>NULL where the API sends a jam value</td><td>A controlled estimate has no margin of error.</td></tr>
+            <tr><th scope="row">Production host</th><td>cloud.gov</td><td>Static site on GitHub Pages</td><td>QDT cannot get a cloud.gov account (C.18).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="open">
+      <h2>Open items</h2>
+
+      <div class="note stop">
+        <h3 class="note-title">The Trusted Tester certification is the risk to the schedule</h3>
+        <p>Appendix B item 9 controls WP-11, the last stage. The course and the certification are free, but they take weeks, and agencies accept results only from certified testers. Code cannot replace it. No other item on the critical path takes this much time.</p>
+      </div>
+
+      <h3>Items for the owner of the repository</h3>
+      <ul>
+        <li>Set a ruleset on <code>main</code> that makes the checks necessary (runbook, section 5).</li>
+        <li>In the settings of the repository, select <strong>Enable</strong> for Dependabot alerts, so that GitHub reports CVEs in the dependencies.</li>
+        <li>Confirm multi-factor authentication on the GitHub account.</li>
+      </ul>
+
+      <h3>Items for a deploy on cloud.gov</h3>
+      <ul>
+        <li>Add gunicorn to the dependencies. <code>manifest.yml</code> starts the application with it.</li>
+        <li>Add a <code>requirements.txt</code> file for the Python buildpack of Cloud Foundry.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>County Profile (Demo A1) is a work sample of Quantitative Data Technologies, LLC. It is not a contract deliverable. Built by QDT with public data. Not affiliated with or endorsed by any government agency. WP-10 made this record, and the team updates it when each unit of work is complete.</p>
+    </footer>
+
+  </main>
+</div>
+</body>
+</html>

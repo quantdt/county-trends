@@ -1,11 +1,11 @@
 {
-  "name": "SHOWCASE_NAME",
-  "description": "One sentence: the problem this showcase solves.",
+  "name": "County Profile",
+  "description": "Labor market and population data for each county in Virginia, Maryland and the District of Columbia, on one accessible page for each county.",
   "organization": "Quantitative Data Technologies",
-  "repositoryURL": "https://github.com/quantdt/REPOSITORY",
-  "homepageURL": "https://quantdt.github.io/REPOSITORY/",
+  "repositoryURL": "https://github.com/quantdt/county-trends",
+  "homepageURL": "https://quantdt.github.io/county-trends/",
   "vcs": "git",
-  "status": "Development",
+  "status": "Production",
   "version": "0.1.0",
   "permissions": {
     "licenses": [
@@ -16,15 +16,27 @@
     ],
     "usageType": "openSource"
   },
-  "languages": [],
-  "tags": [],
+  "languages": [
+    "Python",
+    "HTML",
+    "SCSS",
+    "JavaScript"
+  ],
+  "tags": [
+    "labor market",
+    "BLS",
+    "Census",
+    "USWDS",
+    "Section 508",
+    "static site"
+  ],
   "laborHours": 0,
   "contact": {
     "URL": "https://www.quantdt.com"
   },
   "date": {
-    "created": "YYYY-MM-DD",
-    "lastModified": "YYYY-MM-DD",
-    "metadataLastUpdated": "YYYY-MM-DD"
+    "created": "2026-08-16",
+    "lastModified": "2026-12-28",
+    "metadataLastUpdated": "2026-12-28"
   }
 }

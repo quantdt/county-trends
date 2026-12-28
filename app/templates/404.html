@@ -1,0 +1,32 @@
+{#
+  Not found — WP-8 (Application engineer).
+
+  A helpful page, not a bare status code. It says what went wrong and gives
+  the way forward, which is the county selector. GitHub Pages serves the
+  frozen copy of this page for every unknown address, so every link on it
+  is absolute.
+#}
+{% extends "base.html" %}
+
+{% block title %}Page not found — County Profile{% endblock %}
+
+{% block main %}
+<h1>We cannot find this page</h1>
+
+<p class="usa-intro">
+  The address does not agree with a page on this site. For example, the
+  county code in the address can be incorrect.
+</p>
+
+<h2>What you can do</h2>
+<ul class="usa-list">
+  <li>Go to the <a href="{{ url_for('main.index') }}">list of counties</a>, and select a county.</li>
+</ul>
+
+<p class="margin-top-4">
+  The address of a county profile has the form
+  <code>{{ url_for('main.county_profile', fips='51059') }}</code>. The number
+  51059 is the five-digit FIPS code of Fairfax County, Virginia. The first two
+  digits are the state, and the last three digits are the county.
+</p>
+{% endblock %}

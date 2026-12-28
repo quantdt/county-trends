@@ -1,6 +1,6 @@
-# Builds, checks and deploys this showcase's site to GitHub Pages.
-# The steps live in the template's reusable workflow, so fixes there reach
-# every showcase. Set the commands below when you create a showcase.
+# Builds the static site from the data snapshot, checks it, and deploys it to
+# GitHub Pages. The checks and the deploy are in the template's reusable
+# workflow, so a fix there reaches each showcase.
 
 name: Site
 
@@ -9,7 +9,8 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    - cron: "23 7 * * *" # nightly at 07:23 UTC; change to suit the data's release schedule
+    # Each night at 07:23 UTC, so that each "last update" notice is correct.
+    - cron: "23 7 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -17,64 +18,105 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Optional: load data in its own job, the only job that gets API keys.
-  # To use it:
-  #   1. Create a `data` environment (Settings > Environments) that only the
-  #      main branch can use, and add the keys there as environment secrets.
-  #   2. Uncomment this job, and the `if`, `needs` and `data-artifact` lines
-  #      marked below in the site job.
-  #
-  # load-data:
-  #   if: github.repository != 'quantdt/showcase-template' && github.event_name != 'pull_request'
-  #   runs-on: ubuntu-latest
-  #   environment: data
-  #   permissions:
-  #     contents: read
-  #   steps:
-  #     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-  #       with:
-  #         persist-credentials: false
-  #     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-  #       with:
-  #         python-version: "3.12"
-  #     - name: Load data
-  #       # Name each key here; never pass all secrets. The loader must not
-  #       # print request URLs, or save them with the key in them.
-  #       env:
-  #         EXAMPLE_API_KEY: ${{ secrets.EXAMPLE_API_KEY }}
-  #       run: python -m pip install -r requirements.txt && python scripts/load_data.py --out data
-  #     - name: Check the data for key values
-  #       uses: quantdt/showcase-template/.github/actions/leak-check@main
-  #       with:
-  #         paths: data
-  #         env-names: EXAMPLE_API_KEY
-  #       env:
-  #         EXAMPLE_API_KEY: ${{ secrets.EXAMPLE_API_KEY }}
-  #     # Artifacts in a public repository can be downloaded by any signed-in
-  #     # GitHub user, so they hold only checked, public data.
-  #     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-  #       with:
-  #         name: data
-  #         path: data
-  #         retention-days: 3
+  freeze:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
-  site:
-    # Runs in showcase repositories only, not in the template itself.
-    if: github.repository != 'quantdt/showcase-template'
-    # With load-data, use this `if` instead, so a failed data load stops the
-    # deploy, and pull requests still build (without fresh data):
-    # if: >-
-    #   !cancelled() && github.repository != 'quantdt/showcase-template' &&
-    #   (needs.load-data.result == 'success' || github.event_name == 'pull_request')
-    # needs: load-data
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: county_trends
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      # The site build reads only the snapshot. It gets no API keys.
+      QDT_BLS_API_KEY: not-a-key-the-site-build-calls-no-api
+      QDT_CENSUS_API_KEY: not-a-key-the-site-build-calls-no-api
+      POSTGRES_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/county_trends
+      FLASK_ENV: production
+      QDT_INGEST_STATES: "51,24,11"
+      # The data refresh runs each month. 45 days lets one late refresh pass
+      # without a notice, but not two.
+      CACHE_MAX_AGE_HOURS: "1080"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install the dependencies
+        run: |
+          pip install -e .
+          npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build the USWDS assets
+        run: npm run build
+
+      - name: Get the data snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release download data-snapshot --repo "$GITHUB_REPOSITORY" \
+                 --pattern snapshot.tar.gz --dir "$RUNNER_TEMP"; then
+            echo "::error::There is no data snapshot yet. Run the Data refresh workflow first."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/snapshot"
+          tar -xzf "$RUNNER_TEMP/snapshot.tar.gz" -C "$RUNNER_TEMP/snapshot"
+
+      - name: Load the snapshot into PostgreSQL
+        run: |
+          python -m alembic upgrade head
+          python -m tools.snapshot import "$RUNNER_TEMP/snapshot"
+
+      - name: Write the static site
+        run: python -m tools.freeze --destination _site
+
+      - name: Check the page text against the STE rules
+        run: python .github/actions/ste-check/ste_check.py _site/index.html _site/404.html _site/county
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: _site
+          include-hidden-files: true
+          retention-days: 3
+
+  pages:
+    needs: freeze
     uses: quantdt/showcase-template/.github/workflows/reusable-pages.yml@main
     permissions:
       contents: read
       pages: write
       id-token: write
     with:
-      install-command: ""
-      build-command: echo "::error::Set build-command in .github/workflows/site.yml" && exit 1
+      python-version: ""
+      # The freeze job built the site. This workflow checks and deploys it.
+      build-command: echo "The freeze job built the site."
+      data-artifact: site
+      data-dir: _site
       site-dir: _site
-      # data-artifact: ${{ needs.load-data.result == 'success' && 'data' || '' }}
+      base-path: /county-trends/
+      a11y-max-pages: 40
+      a11y-viewports: "320x800 640x720"
+      a11y-viewport-pages: "index.html county/51059/index.html"
       deploy: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}

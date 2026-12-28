@@ -1,0 +1,91 @@
+{#
+  Base template — WP-7 (Frontend engineer).
+
+  Blocks defined by the interface contract: title, main, data_vintage.
+
+  Nothing on this page depends on JavaScript. The USWDS script is loaded with
+  `defer` for components that want it, but every control here works without it,
+  which is what the WP-7 acceptance criteria require. The one exception is the
+  county selector on the static site: see app/assets/selector.js.
+
+  Identity rules (QDT Showcase Portfolio Plan): no USWDS government banner,
+  no .gov lock notice, no agency seal. The banner component was replaced on
+  28 December 2026 by a plain notice, because the banner's look alone tells a
+  reader that the site belongs to the government.
+
+  The security policy is also a meta element, because GitHub Pages cannot send
+  response headers. See app/security.py.
+#}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="{{ csp_meta }}">
+  <meta name="referrer" content="no-referrer">
+  {# Each page sets its own title, so no two pages share one. #}
+  <title>{% block title %}County Profile{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicons/favicon.ico') }}" sizes="any">
+</head>
+<body>
+
+{# The skip link must be the first focusable element on the page. #}
+<a class="usa-skipnav" href="#main-content">Skip to main content</a>
+
+<section class="bg-base-lightest padding-y-1" aria-label="About this site">
+  <div class="grid-container">
+    <p class="margin-0 font-body-3xs">
+      Quantitative Data Technologies (QDT) made this demonstration with public
+      data. This site is not a website of the United States government.
+    </p>
+  </div>
+</section>
+
+<header class="usa-header usa-header--basic">
+  <div class="usa-nav-container">
+    <div class="usa-navbar">
+      <div class="usa-logo">
+        <em class="usa-logo__text">
+          <a href="{{ url_for('main.index') }}" title="County Profile home">
+            County Profile
+          </a>
+        </em>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="usa-section">
+  <div class="grid-container">
+    {% block main %}{% endblock %}
+  </div>
+</main>
+
+<footer class="usa-footer usa-footer--slim">
+  <div class="grid-container usa-footer__return-to-top">
+    <a href="#main-content">Return to top</a>
+  </div>
+  <div class="usa-footer__primary-section">
+    <div class="grid-container">
+      {% block data_vintage %}{% endblock %}
+    </div>
+  </div>
+  <div class="usa-footer__secondary-section">
+    <div class="grid-container">
+      <p class="usa-footer__logo-heading">Quantitative Data Technologies, LLC</p>
+      <p>Built by QDT with public data. Not affiliated with or endorsed by the
+        U.S. Bureau of Labor Statistics or the U.S. Census Bureau.</p>
+      <p>This product uses the Census Bureau Data API but is not endorsed or
+        certified by the Census Bureau.</p>
+      <p>BLS.gov cannot vouch for the data or analyses derived from these data
+        after the data have been retrieved from BLS.gov.</p>
+      <p><a href="https://github.com/quantdt/county-trends">Source code and documents on GitHub</a></p>
+    </div>
+  </div>
+</footer>
+
+{# Deferred, and nothing above depends on it. #}
+<script src="{{ url_for('static', filename='js/uswds.min.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

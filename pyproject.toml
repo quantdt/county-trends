@@ -1,0 +1,47 @@
+[project]
+name = "county-trends"
+version = "0.1.0"
+description = "County Profile. Labor market and population data for each county in Virginia, Maryland and the District of Columbia."
+requires-python = ">=3.13"
+
+# Spec section 4.3: pin every version. Do not use a floating range.
+# Python 3.13 is substituted for the 3.12 named in section 4.3; the only
+# compiled dependency (psycopg-binary) ships a cp313 Windows wheel.
+dependencies = [
+    "flask==3.1.3",
+    "jinja2==3.1.6",
+    "sqlalchemy==2.0.52",
+    "psycopg[binary]==3.3.4",
+    "alembic==1.19.1",
+    "httpx==0.28.1",
+    # pandas is named in spec section 4.3 but is not a dependency of this
+    # application: the one CSV source, QCEW, is parsed with csv.DictReader
+    # from the standard library. Declaring it would add pandas, numpy and
+    # three transitive packages, about 95 MB, to the install and the SBOM
+    # for no benefit. Removed rather than upgraded.
+    "python-dotenv==1.2.3",
+    # truststore routes TLS verification through the Windows trust store.
+    # Required on dev machines running TLS-inspecting antivirus.
+    "truststore==0.10.4",
+    # Writes the static site for GitHub Pages (tools/freeze.py).
+    "frozen-flask==1.0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    # Used by the WP-9 tests to read the workflows.
+    "PyYAML==6.0.3",
+    # Used by tools/generate_sbom.py to scan the Python components.
+    "cyclonedx-bom==7.3.1",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["app", "ingest", "tools"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

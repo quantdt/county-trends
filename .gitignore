@@ -11,7 +11,10 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+.sbom-venv/
 .pytest_cache/
+.coverage
+htmlcov/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
@@ -25,8 +28,9 @@ build/
 renv/library/
 renv/staging/
 
-# Node (USWDS assets)
+# Node and the USWDS build output (npm run build writes app/static/)
 node_modules/
+app/static/
 
 # Quarto and site builds: published as an Actions artifact, never committed
 _site/
@@ -45,3 +49,9 @@ desktop.ini
 .vscode/
 .idea/
 *~
+
+# Local tool settings
+.claude/
+
+# Microsoft Office lock files
+~$*

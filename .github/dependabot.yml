@@ -1,8 +1,16 @@
-# Weekly update checks. In a showcase repository, add an entry for each
-# package ecosystem it uses, such as "pip" or "npm", with its directory.
+# Weekly checks for new versions of the dependencies. Dependabot opens a pull
+# request for each update, and the workflows check it like any other change.
 version: 2
 updates:
   - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly

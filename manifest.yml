@@ -1,15 +1,22 @@
-# Cloud Foundry manifest, so an agency can deploy this app on cloud.gov.
-# QDT does not host on cloud.gov. Describe this showcase as "cloud.gov-ready".
-# Delete this file if the showcase has no web app.
+# Cloud Foundry manifest, so an agency can deploy the County Profile on
+# cloud.gov as a live server. QDT does not host on cloud.gov: the demo is a
+# static site on GitHub Pages. See docs/runbook.md, "Deploy to cloud.gov".
+#
+# Before a deploy, add gunicorn and a requirements.txt for the Python
+# buildpack. They are not in the repository yet (see the build record,
+# "Open items").
 ---
 applications:
-  - name: REPOSITORY
+  - name: county-trends
     memory: 256M
     instances: 1
     buildpacks:
       - python_buildpack
     command: gunicorn --bind 0.0.0.0:$PORT "app:create_app()"
-    # Bind the database and secrets as cloud.gov services, for example:
-    # services:
-    #   - REPOSITORY-db
-    #   - REPOSITORY-secrets
+    env:
+      FLASK_ENV: production
+      QDT_INGEST_STATES: "51,24,11"
+    # Bind the PostgreSQL 17 service, and set POSTGRES_DATABASE_URL and the
+    # two API keys from it and from a user-provided service:
+    services:
+      - county-trends-db

@@ -1,0 +1,174 @@
+# Refreshes the county data one time each month, and publishes it as the
+# "data-snapshot" release. The site workflow builds the pages from that
+# release.
+#
+# Only the load-data job gets the API keys. It never runs on a pull request,
+# and it uploads only data that the leak check examined. The publish job has
+# write access to the repository, but it gets no keys.
+
+name: Data refresh
+
+on:
+  schedule:
+    # The 5th of each month at 09:17 UTC. BLS publishes the county LAUS data
+    # for a month near the end of the next month.
+    - cron: "17 9 5 * *"
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: Sources to refresh, separated by commas
+        type: string
+        default: laus,qcew,acs
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  load-data:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: data
+    permissions:
+      contents: read
+    outputs:
+      refresh: ${{ steps.refresh.outcome }}
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: county_trends
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      # The real keys go only to the steps that need them (see below).
+      QDT_BLS_API_KEY: not-a-key
+      QDT_CENSUS_API_KEY: not-a-key
+      POSTGRES_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/county_trends
+      FLASK_ENV: production
+      QDT_INGEST_STATES: "51,24,11"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install the dependencies
+        run: pip install -e .
+
+      - name: Create the schema
+        run: python -m alembic upgrade head
+
+      # If a source fails this month, the snapshot keeps its data from the
+      # last good refresh (Spec section 10.1).
+      - name: Load the last snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download data-snapshot --repo "$GITHUB_REPOSITORY" \
+               --pattern snapshot.tar.gz --dir "$RUNNER_TEMP"; then
+            mkdir -p "$RUNNER_TEMP/previous"
+            tar -xzf "$RUNNER_TEMP/snapshot.tar.gz" -C "$RUNNER_TEMP/previous"
+            python -m tools.snapshot import "$RUNNER_TEMP/previous"
+          else
+            echo "There is no earlier snapshot. The refresh starts with an empty database."
+          fi
+
+      - name: Refresh the data
+        id: refresh
+        continue-on-error: true
+        env:
+          QDT_BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+          QDT_CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+          SOURCES: ${{ inputs.sources || 'laus,qcew,acs' }}
+        run: python -m ingest.refresh --sources "$SOURCES"
+
+      - name: Export the snapshot
+        run: python -m tools.snapshot export snapshot
+
+      # Never publish an empty snapshot over a good one, for example when the
+      # keys are missing on the first run.
+      - name: Make sure that the snapshot has data
+        run: |
+          python - <<'PY'
+          import json, sys
+          counts = json.load(open("snapshot/manifest.json"))["tables"]
+          empty = [t for t in ("county", "laus_observation", "qcew_industry", "acs_measure") if not counts.get(t)]
+          if empty:
+              print(f"::error::The snapshot has no rows in {', '.join(empty)}. It is not published.")
+              sys.exit(1)
+          print("Rows:", counts)
+          PY
+
+      - name: Check the snapshot for key values
+        uses: quantdt/showcase-template/.github/actions/leak-check@main
+        with:
+          paths: snapshot
+          env-names: QDT_BLS_API_KEY QDT_CENSUS_API_KEY
+        env:
+          QDT_BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+          QDT_CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+
+      # Artifacts in a public repository are public, so the artifact holds
+      # only the checked, public data.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snapshot
+          path: snapshot
+          retention-days: 3
+
+  publish-data:
+    needs: load-data
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: snapshot
+          path: snapshot
+
+      - name: Publish the snapshot as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar -czf snapshot.tar.gz -C snapshot .
+          notes="The county data for the site, from the data refresh of $(date -u +%Y-%m-%d). The Site workflow builds the pages from this file."
+          if ! gh release view data-snapshot --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create data-snapshot --repo "$GITHUB_REPOSITORY" \
+              --title "Data snapshot" --notes "$notes" --latest=false
+          fi
+          gh release upload data-snapshot snapshot.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit data-snapshot --repo "$GITHUB_REPOSITORY" --notes "$notes"
+
+      - name: Build the site again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  # A failed source does not stop the publish, because the snapshot keeps the
+  # last good data. This job then fails the run, so GitHub sends an email.
+  report:
+    needs: [load-data, publish-data]
+    if: always() && needs.load-data.outputs.refresh == 'failure'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Report the failed source
+        run: |
+          echo "::error::One or more sources failed. Read the 'Refresh the data' step of the load-data job."
+          exit 1

@@ -1,0 +1,84 @@
+{#
+  County selector — WP-8 (Application engineer).
+
+  A native <select> with a submit button. No custom dropdown widget: a native
+  select is keyboard operable, screen reader operable and works with
+  JavaScript disabled, none of which comes free with a custom one.
+
+  On the static site the form needs app/assets/selector.js, because a static
+  host cannot answer ?fips=. The list of all counties after the form gives the
+  same links without JavaScript.
+#}
+{% extends "base.html" %}
+{% from "_macros.html" import vintage, no_data %}
+
+{% block title %}County Profile — select a county{% endblock %}
+
+{% block main %}
+<h1>County Profile</h1>
+
+<p class="usa-intro">
+  This site shows labor market and population data for each county in
+  {{ states_text }}.
+  The data comes from the Bureau of Labor Statistics and the Census Bureau.
+</p>
+
+{% if counties %}
+<form class="usa-form" id="county-form" action="{{ url_for('main.index') }}" method="get"
+      data-profile-base="{{ profile_base }}">
+  <label class="usa-label" for="fips">Select a county</label>
+  <span class="usa-hint" id="fips-hint">
+    {{ counties | length }} counties have data.
+  </span>
+  <select class="usa-select" name="fips" id="fips" aria-describedby="fips-hint">
+    {% for county in counties %}
+    <option value="{{ county.fips }}"{% if county.fips == default_fips %} selected{% endif %}>
+      {{ county.name }}, {{ county.state_name }}
+    </option>
+    {% endfor %}
+  </select>
+  <button class="usa-button margin-top-2" type="submit">Show the county profile</button>
+</form>
+{% if config.STATIC_SITE %}
+<p class="usa-hint">
+  The button uses JavaScript. If JavaScript is off in your browser, use the
+  list of all counties.
+</p>
+{% endif %}
+{% else %}
+{{ no_data("There is no county data yet. Run the data refresh first.") }}
+{% endif %}
+
+<h2>What a county profile shows</h2>
+<ul class="usa-list">
+  <li>The unemployment rate for the last 18 months.</li>
+  <li>The size of the labor force for the same months.</li>
+  <li>The largest private sector industries, with their employment and their average weekly wage.</li>
+  <li>The population, the income and the education level, from the American Community Survey.</li>
+</ul>
+
+{% if counties %}
+<h2>All counties</h2>
+{% for state_name, group in counties | groupby("state_name") %}
+<details class="margin-bottom-2">
+  <summary>{{ state_name }} ({{ group | length }} counties)</summary>
+  <ul class="usa-list">
+    {% for county in group %}
+    <li><a href="{{ url_for('main.county_profile', fips=county.fips) }}">{{ county.name }}</a></li>
+    {% endfor %}
+  </ul>
+</details>
+{% endfor %}
+{% endif %}
+{% endblock %}
+
+{% block data_vintage %}
+<h2 class="font-body-sm">Data updates</h2>
+{% for source, info in vintages.items() %}
+{{ vintage(info.title, info.refreshed_on, info.stale) }}
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('main.static', filename='selector.js') }}" defer></script>
+{% endblock %}

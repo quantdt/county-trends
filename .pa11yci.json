@@ -1,0 +1,44 @@
+{
+  "defaults": {
+    "standard": "WCAG2AA",
+    "runners": [
+      "axe",
+      "htmlcs"
+    ],
+    "timeout": 60000,
+    "chromeLaunchConfig": {
+      "args": [
+        "--no-sandbox",
+        "--disable-dev-shm-usage"
+      ]
+    },
+    "hideElements": ".usa-skipnav"
+  },
+  "urls": [
+    "http://localhost:8000/county-trends/",
+    "http://localhost:8000/county-trends/county/51059/",
+    "http://localhost:8000/county-trends/county/11001/",
+    "http://localhost:8000/county-trends/404.html",
+    {
+      "url": "http://localhost:8000/county-trends/",
+      "viewport": {
+        "width": 320,
+        "height": 800
+      }
+    },
+    {
+      "url": "http://localhost:8000/county-trends/county/51059/",
+      "viewport": {
+        "width": 320,
+        "height": 800
+      }
+    },
+    {
+      "url": "http://localhost:8000/county-trends/county/51059/",
+      "viewport": {
+        "width": 640,
+        "height": 720
+      }
+    }
+  ]
+}
