@@ -41,7 +41,9 @@ jobs:
       # The site build reads only the snapshot. It gets no API keys.
       QDT_BLS_API_KEY: not-a-key-the-site-build-calls-no-api
       QDT_CENSUS_API_KEY: not-a-key-the-site-build-calls-no-api
-      POSTGRES_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/county_trends
+      # The service container on the runner has no SSL. FLASK_ENV=production
+      # asks for SSL, so the URL turns it off for this one database.
+      POSTGRES_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/county_trends?sslmode=disable
       FLASK_ENV: production
       QDT_INGEST_STATES: "51,24,11"
       # The data refresh runs each month. 45 days lets one late refresh pass

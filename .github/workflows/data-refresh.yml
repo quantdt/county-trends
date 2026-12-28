@@ -52,7 +52,9 @@ jobs:
       # The real keys go only to the steps that need them (see below).
       QDT_BLS_API_KEY: not-a-key
       QDT_CENSUS_API_KEY: not-a-key
-      POSTGRES_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/county_trends
+      # The service container on the runner has no SSL. FLASK_ENV=production
+      # asks for SSL, so the URL turns it off for this one database.
+      POSTGRES_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/county_trends?sslmode=disable
       FLASK_ENV: production
       QDT_INGEST_STATES: "51,24,11"
 

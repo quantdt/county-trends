@@ -106,7 +106,11 @@ def build_engine(url: str, *, require_ssl: bool = False) -> Engine:
     the server offers it and connects plainly when it does not.
     """
     connect_args: dict = {}
-    if require_ssl and make_url(url).get_backend_name() == "postgresql":
+    parsed = make_url(url)
+    # An sslmode in the URL is an explicit decision, so it has priority. The
+    # GitHub Actions workflows use a PostgreSQL service container on the
+    # runner with no SSL, and set sslmode=disable in their URL for it.
+    if require_ssl and parsed.get_backend_name() == "postgresql" and "sslmode" not in parsed.query:
         connect_args["sslmode"] = "require"
     return sa.create_engine(url, connect_args=connect_args, pool_pre_ping=True)
 

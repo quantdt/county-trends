@@ -232,3 +232,30 @@ def test_the_refresh_keeps_the_http_logs_quiet(engine, monkeypatch):
     monkeypatch.setattr(refresh, "refresh", lambda sources: {"counties": "ok"})
     assert refresh.main(["--sources", "laus"]) == 0
     assert logging.getLogger("httpx").level >= logging.WARNING
+
+
+# --- SSL in production ---------------------------------------------------------
+
+
+def test_an_sslmode_in_the_url_has_priority(monkeypatch):
+    """The workflow database has no SSL, and its URL says so (data refresh of
+    28 December 2026: production mode forced sslmode=require and the export
+    could not connect)."""
+    from app import db as db_module
+
+    seen = {}
+
+    def fake_create_engine(url, connect_args=None, **kwargs):
+        seen["url"], seen["connect_args"] = url, connect_args
+        return "engine"
+
+    monkeypatch.setattr(db_module.sa, "create_engine", fake_create_engine)
+
+    db_module.build_engine("postgresql+psycopg://u:p@localhost/x?sslmode=disable", require_ssl=True)
+    assert seen["connect_args"] == {}
+
+    db_module.build_engine("postgresql+psycopg://u:p@db.example.test/x", require_ssl=True)
+    assert seen["connect_args"] == {"sslmode": "require"}
+
+    db_module.build_engine("postgresql+psycopg://u:p@localhost/x", require_ssl=False)
+    assert seen["connect_args"] == {}
