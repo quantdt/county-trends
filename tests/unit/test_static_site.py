@@ -331,3 +331,13 @@ def test_each_marker_carries_the_readout_values():
     svg = line_chart(series, "Rate", describe_trend(series, unit="percent"), "Month", "Rate", unit="percent")
     assert 'data-label="2026-10" data-value="3.4 percent"' in svg
     assert 'class="chart-crosshair"' in svg and 'visibility="hidden"' in svg
+
+
+def test_each_page_with_the_selector_loads_its_script(site):
+    """A profile page has the county switcher too. Without selector.js, its
+    button sent the reader back to the selector page (bug of 28 December 2026)."""
+    for name in ("index.html", f"county/{FAIRFAX}/index.html"):
+        page = (site / name).read_text(encoding="utf-8")
+        assert 'id="county-form"' in page, name
+        assert 'data-profile-base="/county-trends/county/"' in page, name
+        assert "/county-trends/assets/selector.js" in page, name

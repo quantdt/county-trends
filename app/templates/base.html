@@ -90,6 +90,8 @@
 <script src="{{ url_for('static', filename='js/uswds.min.js') }}" defer></script>
 {# Hover and keyboard readouts for the charts. Each value is also in a table. #}
 <script src="{{ url_for('main.static', filename='charts.js') }}" defer></script>
+{# The county selector is on the selector page and on each profile. #}
+<script src="{{ url_for('main.static', filename='selector.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
