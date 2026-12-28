@@ -16,10 +16,14 @@
   better inline.
 #}
 {% macro chart_with_table(svg, headers, rows, caption, collapsed=true) %}
-<div class="chart-with-table margin-bottom-4">
+<div class="chart-with-table margin-bottom-1">
 
-  {# The SVG carries its own role, title and desc from the WP-6 module. #}
-  <div class="chart-with-table__figure overflow-x-auto">
+  {#
+    The SVG carries its own role, title and desc from the WP-6 module.
+    data-chart tells app/assets/charts.js to add the hover and keyboard
+    readout. Without the script, the table below gives each value.
+  #}
+  <div class="chart-with-table__figure ct-chart overflow-x-auto" data-chart>
     {{ svg | safe }}
   </div>
 
@@ -99,4 +103,47 @@
   no update yet.
   {%- endif %}
 </p>
+{% endmacro %}
+
+
+{#
+  A key figure (28 December 2026). The label, the value, an optional change
+  and a note. The words "Up" and "Down" give the direction, so the colour of
+  the change is never the only signal.
+#}
+{% macro stat_tile(stat) %}
+<li class="ct-stat">
+  <p class="ct-stat__label">
+    <svg class="usa-icon" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='img/sprite.svg') }}#{{ stat.icon }}"></use></svg>
+    {{ stat.label }}
+  </p>
+  <p class="ct-stat__value">{{ stat.value }}</p>
+  {% if stat.delta %}
+  <p class="ct-stat__delta ct-stat__delta--{{ stat.delta.tone }}">
+    {% if stat.delta.direction %}
+    <svg class="usa-icon" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='img/sprite.svg') }}#arrow_{{ 'upward' if stat.delta.direction == 'up' else 'downward' }}"></use></svg>
+    {% endif %}
+    {{ stat.delta.text }}
+  </p>
+  {% endif %}
+  <p class="ct-stat__note">{{ stat.note }}</p>
+</li>
+{% endmacro %}
+
+
+{#
+  The county selector: a native select and a submit button. On the static
+  site, app/assets/selector.js opens the profile. The list of all counties
+  on the selector page gives the same links without JavaScript.
+#}
+{% macro county_select(counties, selected, label, hint=none) %}
+<label class="usa-label" for="fips">{{ label }}</label>
+{% if hint %}<span class="usa-hint" id="fips-hint">{{ hint }}</span>{% endif %}
+<select class="usa-select" name="fips" id="fips"{% if hint %} aria-describedby="fips-hint"{% endif %}>
+  {% for county in counties %}
+  <option value="{{ county.fips }}"{% if county.fips == selected %} selected{% endif %}>
+    {{ county.name }}, {{ county.state_name }}
+  </option>
+  {% endfor %}
+</select>
 {% endmacro %}

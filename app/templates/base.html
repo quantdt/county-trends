@@ -52,13 +52,15 @@
         </em>
       </div>
     </div>
+    <p class="ct-header-link">
+      <a class="usa-link" href="https://github.com/quantdt/county-trends">Source code and documents</a>
+    </p>
   </div>
 </header>
 
-<main id="main-content" class="usa-section">
-  <div class="grid-container">
-    {% block main %}{% endblock %}
-  </div>
+{# Each page sets its own header band and grid container. #}
+<main id="main-content">
+  {% block main %}{% endblock %}
 </main>
 
 <footer class="usa-footer usa-footer--slim">
@@ -86,6 +88,8 @@
 
 {# Deferred, and nothing above depends on it. #}
 <script src="{{ url_for('static', filename='js/uswds.min.js') }}" defer></script>
+{# Hover and keyboard readouts for the charts. Each value is also in a table. #}
+<script src="{{ url_for('main.static', filename='charts.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

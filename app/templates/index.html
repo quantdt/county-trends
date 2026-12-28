@@ -6,70 +6,117 @@
   JavaScript disabled, none of which comes free with a custom one.
 
   On the static site the form needs app/assets/selector.js, because a static
-  host cannot answer ?fips=. The list of all counties after the form gives the
-  same links without JavaScript.
+  host cannot answer ?fips=. The list of all counties at the end of the page
+  gives the same links without JavaScript.
+
+  Layout (28 December 2026): a header band with the selector, then the
+  counties with the highest and lowest unemployment rates, so that the page
+  shows results before a scroll.
 #}
 {% extends "base.html" %}
-{% from "_macros.html" import vintage, no_data %}
+{% from "_macros.html" import vintage, no_data, county_select %}
 
 {% block title %}County Trends — select a county{% endblock %}
 
 {% block main %}
-<h1>County Trends</h1>
+<section class="ct-hero" aria-labelledby="page-title">
+  <div class="grid-container">
+    <div class="grid-row grid-gap-4 flex-align-center">
+      <div class="desktop:grid-col-7">
+        <p class="ct-eyebrow">Labor market and population data</p>
+        <h1 id="page-title" class="ct-hero__title">County Trends</h1>
+        <p class="ct-hero__lead">
+          This site shows labor market and population data for each county in
+          {{ states_text }}. The data comes from the Bureau of Labor Statistics
+          and the Census Bureau.
+        </p>
+        <ul class="ct-facts">
+          <li><strong>{{ counties | length }}</strong> counties</li>
+          <li><strong>3</strong> federal data sources</li>
+          {% if rankings %}<li>Data to <strong>{{ rankings.period }}</strong></li>{% endif %}
+        </ul>
+      </div>
+      <div class="desktop:grid-col-5">
+        {% if counties %}
+        <form class="usa-form ct-panel maxw-none" id="county-form" action="{{ url_for('main.index') }}" method="get"
+              data-profile-base="{{ profile_base }}">
+          {{ county_select(counties, default_fips, "Select a county", (counties | length) ~ " counties have data.") }}
+          <button class="usa-button margin-top-2" type="submit">Show the county profile</button>
+          {% if config.STATIC_SITE %}
+          <p class="usa-hint margin-bottom-0">
+            The button uses JavaScript. If JavaScript is off in your browser,
+            use the list of all counties.
+          </p>
+          {% endif %}
+        </form>
+        {% else %}
+        {{ no_data("There is no county data yet. Run the data refresh first.") }}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
 
-<p class="usa-intro">
-  This site shows labor market and population data for each county in
-  {{ states_text }}.
-  The data comes from the Bureau of Labor Statistics and the Census Bureau.
-</p>
+<div class="grid-container ct-body">
+  {% if rankings %}
+  <div class="ct-grid margin-top-0">
+    <section class="ct-card" aria-labelledby="highest-rates">
+      <h2 id="highest-rates">Highest unemployment rates</h2>
+      <p class="ct-card__lead">{{ rankings.period }}, of {{ rankings.count }} counties</p>
+      <ol class="ct-rank">
+        {% for item in rankings.highest %}
+        <li>
+          <span><a href="{{ url_for('main.county_profile', fips=item.fips) }}">{{ item.name }}</a>
+            <span class="ct-rank__state">{{ item.state_name }}</span></span>
+          <span class="ct-rank__value">{{ item.value }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    <section class="ct-card" aria-labelledby="lowest-rates">
+      <h2 id="lowest-rates">Lowest unemployment rates</h2>
+      <p class="ct-card__lead">{{ rankings.period }}, of {{ rankings.count }} counties</p>
+      <ol class="ct-rank">
+        {% for item in rankings.lowest %}
+        <li>
+          <span><a href="{{ url_for('main.county_profile', fips=item.fips) }}">{{ item.name }}</a>
+            <span class="ct-rank__state">{{ item.state_name }}</span></span>
+          <span class="ct-rank__value">{{ item.value }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+  {% endif %}
 
-{% if counties %}
-<form class="usa-form" id="county-form" action="{{ url_for('main.index') }}" method="get"
-      data-profile-base="{{ profile_base }}">
-  <label class="usa-label" for="fips">Select a county</label>
-  <span class="usa-hint" id="fips-hint">
-    {{ counties | length }} counties have data.
-  </span>
-  <select class="usa-select" name="fips" id="fips" aria-describedby="fips-hint">
-    {% for county in counties %}
-    <option value="{{ county.fips }}"{% if county.fips == default_fips %} selected{% endif %}>
-      {{ county.name }}, {{ county.state_name }}
-    </option>
-    {% endfor %}
-  </select>
-  <button class="usa-button margin-top-2" type="submit">Show the county profile</button>
-</form>
-{% if config.STATIC_SITE %}
-<p class="usa-hint">
-  The button uses JavaScript. If JavaScript is off in your browser, use the
-  list of all counties.
-</p>
-{% endif %}
-{% else %}
-{{ no_data("There is no county data yet. Run the data refresh first.") }}
-{% endif %}
-
-<h2>What a county profile shows</h2>
-<ul class="usa-list">
-  <li>The unemployment rate for the last 18 months.</li>
-  <li>The size of the labor force for the same months.</li>
-  <li>The largest private sector industries, with their employment and their average weekly wage.</li>
-  <li>The population, the income and the education level, from the American Community Survey.</li>
-</ul>
-
-{% if counties %}
-<h2>All counties</h2>
-{% for state_name, group in counties | groupby("state_name") %}
-<details class="margin-bottom-2">
-  <summary>{{ state_name }} ({{ group | length }} counties)</summary>
-  <ul class="usa-list">
-    {% for county in group %}
-    <li><a href="{{ url_for('main.county_profile', fips=county.fips) }}">{{ county.name }}</a></li>
-    {% endfor %}
+  <h2 class="ct-section-title">What a county profile shows</h2>
+  <ul class="ct-features">
+    <li><svg class="usa-icon" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='img/sprite.svg') }}#trending_up"></use></svg>
+      The unemployment rate for the last 18 months.</li>
+    <li><svg class="usa-icon" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='img/sprite.svg') }}#groups"></use></svg>
+      The size of the labor force for the same months.</li>
+    <li><svg class="usa-icon" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='img/sprite.svg') }}#work"></use></svg>
+      The largest private sector industries, with their employment and their average weekly wage.</li>
+    <li><svg class="usa-icon" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='img/sprite.svg') }}#location_on"></use></svg>
+      The population, the income and the education level, from the American Community Survey.</li>
   </ul>
-</details>
-{% endfor %}
-{% endif %}
+
+  {% if counties %}
+  <h2 class="ct-section-title">All counties</h2>
+  <div class="ct-directory">
+    {% for state_name, group in counties | groupby("state_name") %}
+    <details>
+      <summary>{{ state_name }} ({{ group | length }} counties)</summary>
+      <ul>
+        {% for county in group %}
+        <li><a href="{{ url_for('main.county_profile', fips=county.fips) }}">{{ county.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
 {% endblock %}
 
 {% block data_vintage %}

@@ -29,6 +29,7 @@ and it is what carries the exact value of every point.
 from __future__ import annotations
 
 import hashlib
+import math
 from collections.abc import Callable, Sequence
 
 # --- USWDS 3.x design tokens ----------------------------------------------
@@ -48,11 +49,13 @@ INFORMATIVE_COLOURS = (INK, ACCENT, AXIS)
 DEFAULT_WIDTH = 640
 DEFAULT_HEIGHT = 400
 
-# Room for the axis labels and tick text.
-PAD_TOP = 16
-PAD_RIGHT = 24
-PAD_BOTTOM = 56
-PAD_LEFT = 72
+# Room for the axis labels and tick text. The y-axis title sits above the
+# plot, not rotated beside it, so a chart in a narrow card keeps its width.
+PAD_TOP = 34
+PAD_RIGHT = 20
+PAD_BOTTOM = 46
+PAD_LEFT = 56
+FONT_SIZE = 13
 
 Series = Sequence[tuple[str, float]]
 Formatter = Callable[[float], str]
@@ -149,6 +152,36 @@ def _header(
     ]
 
 
+def _nice_ticks(values: Sequence[float], count: int = 4) -> list[float]:
+    """Round tick values (steps of 1, 2, 2.5 or 5 times a power of ten) that
+    contain all values. A reader can read a round tick quickly."""
+    low, high = min(values), max(values)
+    if low == high:
+        low, high = (low - 1, high + 1) if low else (0.0, 1.0)
+    raw = (high - low) / count
+    magnitude = 10 ** math.floor(math.log10(raw))
+    step = next(m * magnitude for m in (1, 2, 2.5, 5, 10) if m * magnitude >= raw)
+    first = math.floor(low / step) * step
+    last = math.ceil(high / step) * step
+    ticks = []
+    value = first
+    while value <= last + step / 1000:
+        ticks.append(round(value, 10))
+        value += step
+    return ticks
+
+
+def tick_format(ticks: Sequence[float]) -> Formatter:
+    """Compact labels on an axis that reaches 10,000 (625K), full otherwise."""
+    largest = max(abs(t) for t in ticks)
+    step = ticks[1] - ticks[0] if len(ticks) > 1 else 1
+    if largest >= 10_000:
+        decimals = 0 if step >= 1000 else 1
+        return lambda v: f"{v / 1000:,.{decimals}f}K"
+    decimals = 0 if step >= 1 else (1 if step * 10 == int(step * 10) else 2)
+    return lambda v: f"{v:,.{decimals}f}"
+
+
 def _nice_bounds(values: Sequence[float]) -> tuple[float, float]:
     """A baseline and a top that make the plot readable."""
     low, high = min(values), max(values)
@@ -169,12 +202,17 @@ def line_chart(
     height: int = DEFAULT_HEIGHT,
     *,
     value_format: Formatter | None = None,
+    unit: str = "",
 ) -> str:
     """Return an accessible SVG line chart as a string. Does not write a file.
 
     A value of None is a gap: a month with no published value. The line stops
     before the gap and starts again after it, so the chart does not draw a
     value that does not exist.
+
+    Each marker carries data-label and data-value, which app/assets/charts.js
+    reads for the hover and keyboard readout. The data table has the same
+    values, so the chart needs no script.
     """
     if not series or all(value is None for _, value in series):
         raise ChartError(
@@ -183,6 +221,7 @@ def line_chart(
         )
 
     fmt = value_format or default_format
+    suffix = f" {unit}" if unit else ""
     ids = (
         f"chart-title-{_identifier(title, description)}",
         f"chart-desc-{_identifier(description, title)}",
@@ -194,8 +233,10 @@ def line_chart(
     labels = [label for label, _ in series]
     values = [value for _, value in series]
     known = [(index, value) for index, value in enumerate(values) if value is not None]
-    low, high = _nice_bounds([value for _, value in known])
+    ticks = _nice_ticks([value for _, value in known])
+    low, high = ticks[0], ticks[-1]
     span = high - low
+    tick_fmt = tick_format(ticks)
 
     def x_at(index: int) -> float:
         if len(series) == 1:
@@ -205,9 +246,8 @@ def line_chart(
     def y_at(value: float) -> float:
         return PAD_TOP + plot_height * (1 - (value - low) / span)
 
-    # Gridlines and y-axis ticks.
+    # Gridlines: solid hairlines, one step off the surface, recessive.
     parts.append(f'<g stroke="{GRID}" stroke-width="1">')
-    ticks = [low + span * n / 4 for n in range(5)]
     for tick in ticks:
         y = y_at(tick)
         parts.append(
@@ -216,24 +256,26 @@ def line_chart(
         )
     parts.append("</g>")
 
-    parts.append(f'<g fill="{AXIS}" font-size="12" text-anchor="end">')
+    parts.append(f'<g fill="{AXIS}" font-size="{FONT_SIZE}" text-anchor="end">')
     for tick in ticks:
         parts.append(
-            f'<text x="{PAD_LEFT - 8}" y="{y_at(tick) + 4:.1f}">{_escape(fmt(tick))}</text>'
+            f'<text x="{PAD_LEFT - 8}" y="{y_at(tick) + 4:.1f}">{_escape(tick_fmt(tick))}</text>'
         )
     parts.append("</g>")
 
-    # Axis lines.
-    parts.append(f'<g stroke="{AXIS}" stroke-width="1.5">')
-    parts.append(
-        f'<line x1="{PAD_LEFT}" y1="{PAD_TOP}" '
-        f'x2="{PAD_LEFT}" y2="{PAD_TOP + plot_height}"/>'
-    )
+    # The baseline only. A frame around the plot is ink that is not data.
     parts.append(
         f'<line x1="{PAD_LEFT}" y1="{PAD_TOP + plot_height}" '
-        f'x2="{PAD_LEFT + plot_width}" y2="{PAD_TOP + plot_height}"/>'
+        f'x2="{PAD_LEFT + plot_width}" y2="{PAD_TOP + plot_height}" '
+        f'stroke="{AXIS}" stroke-width="1"/>'
     )
-    parts.append("</g>")
+
+    # The crosshair of the hover readout. Hidden until charts.js shows it.
+    parts.append(
+        f'<line class="chart-crosshair" x1="{PAD_LEFT}" y1="{PAD_TOP}" '
+        f'x2="{PAD_LEFT}" y2="{PAD_TOP + plot_height}" stroke="{AXIS}" '
+        f'stroke-width="1" visibility="hidden"/>'
+    )
 
     # The series itself: one colour, so nothing is carried by hue. A gap
     # (None) ends one segment, and the next value starts a new one.
@@ -250,45 +292,49 @@ def line_chart(
         points = " ".join(f"{x_at(i):.1f},{y_at(values[i]):.1f}" for i in segment)
         parts.append(
             f'<polyline points="{points}" fill="none" stroke="{ACCENT}" '
-            f'stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'
+            f'stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
         )
 
-    # A marker per observation. The count of these is what the WP-6 acceptance
-    # test asserts against the number of known values.
-    parts.append(f'<g fill="{ACCENT}">')
+    # A marker for each observation, with a ring in the surface colour so it
+    # stays clear where it crosses the line. The count of these is what the
+    # WP-6 acceptance test asserts against the number of known values.
+    parts.append(f'<g fill="{ACCENT}" stroke="{WHITE}" stroke-width="2">')
     for index, value in known:
         parts.append(
             f'<circle class="chart-point" cx="{x_at(index):.1f}" '
-            f'cy="{y_at(value):.1f}" r="3.5"/>'
+            f'cy="{y_at(value):.1f}" r="4" '
+            f'data-label="{_escape(labels[index])}" '
+            f'data-value="{_escape(fmt(value) + suffix)}"/>'
         )
     parts.append("</g>")
 
-    # Print the informative values. The accompanying data table carries every
-    # value; labelling all of them here would overlap and become unreadable.
-    lowest = min(known, key=lambda point: point[1])[0]
+    # Label the latest value and the highest value only. The table and the
+    # readout carry every value; a number on each point would not be read,
+    # and a label under a low point would collide with the axis labels.
     highest = max(known, key=lambda point: point[1])[0]
-    notable = {known[0][0], known[-1][0], lowest, highest}
-    parts.append(f'<g fill="{INK}" font-size="12" font-weight="600" text-anchor="middle">')
+    notable = {known[-1][0], highest}
+    parts.append(f'<g fill="{INK}" font-size="{FONT_SIZE}" font-weight="600">')
     for index in sorted(notable):
         y = y_at(values[index])
-        anchor = "start" if index == 0 else "end" if index == len(series) - 1 else "middle"
+        anchor = "end" if index == len(series) - 1 else "start" if index == 0 else "middle"
         parts.append(
-            f'<text x="{x_at(index):.1f}" y="{y - 10:.1f}" text-anchor="{anchor}">'
-            f"{_escape(fmt(values[index]))}</text>"
+            f'<text x="{x_at(index):.1f}" y="{y - 10:.1f}" '
+            f'text-anchor="{anchor}">{_escape(fmt(values[index]))}</text>'
         )
     parts.append("</g>")
 
     # X tick labels, thinned so they never collide.
-    step = max(1, len(series) // 6)
-    parts.append(f'<g fill="{AXIS}" font-size="12" text-anchor="middle">')
+    step = max(1, (len(series) + 4) // 5)
+    parts.append(f'<g fill="{AXIS}" font-size="{FONT_SIZE}" text-anchor="middle">')
     for index in range(0, len(series), step):
+        anchor = ' text-anchor="start"' if index == 0 else ""
         parts.append(
-            f'<text x="{x_at(index):.1f}" y="{PAD_TOP + plot_height + 20}">'
+            f'<text x="{x_at(index):.1f}" y="{PAD_TOP + plot_height + 20}"{anchor}>'
             f"{_escape(labels[index])}</text>"
         )
     parts.append("</g>")
 
-    parts.extend(_axis_titles(x_label, y_label, width, height, plot_height))
+    parts.extend(_axis_titles(x_label, y_label, width, height, PAD_TOP + plot_height))
     parts.append("</svg>")
     return "".join(parts)
 
@@ -303,12 +349,14 @@ def bar_chart(
     height: int = DEFAULT_HEIGHT,
     *,
     value_format: Formatter | None = None,
+    unit: str = "",
 ) -> str:
     """Return an accessible SVG bar chart as a string. Does not write a file.
 
-    Bars run horizontally. Category names in this application are industry
-    titles such as "Professional, scientific, and technical services", which
-    are unreadable rotated under a vertical bar.
+    Bars run horizontally, and each category name sits above its bar. Names
+    in this application are industry titles such as "Professional,
+    scientific, and technical services", which do not fit beside a bar in a
+    narrow card, and are unreadable rotated under a vertical bar.
     """
     if not categories:
         raise ChartError(
@@ -317,48 +365,62 @@ def bar_chart(
         )
 
     fmt = value_format or default_format
+    suffix = f" {unit}" if unit else ""
     ids = (
         f"chart-title-{_identifier(title, description)}",
         f"chart-desc-{_identifier(description, title)}",
     )
 
     # Height follows the number of bars, so nothing is squeezed.
-    row = 34
-    height = max(height, PAD_TOP + PAD_BOTTOM + row * len(categories))
+    row = 42
+    thickness = 16
+    top = 8
+    bottom = 30 if x_label else 8
+    height = top + row * len(categories) + bottom
     parts = _header(title, description, width, height, ids)
 
-    label_width = 210
-    value_width = 78
-    plot_left = label_width + 12
+    plot_left = 8
+    value_width = 76
     plot_width = width - plot_left - value_width - PAD_RIGHT
     largest = max(value for _, value in categories) or 1
 
-    parts.append('<g font-size="12">')
+    parts.append(f'<g font-size="{FONT_SIZE}">')
     for index, (label, value) in enumerate(categories):
-        y = PAD_TOP + index * row
+        y = top + index * row
+        bar_y = y + 18
         bar_length = max(1.0, plot_width * (value / largest))
 
         parts.append(
-            f'<text x="{label_width}" y="{y + row / 2 + 4:.1f}" '
-            f'text-anchor="end" fill="{INK}">{_escape(label)}</text>'
+            f'<text x="{plot_left}" y="{y + 13:.1f}" fill="{INK}">{_escape(label)}</text>'
+        )
+        # A 4px round at the data end. A second rect squares the end at the
+        # baseline, where the bar grows from.
+        parts.append(
+            f'<rect class="chart-bar" x="{plot_left}" y="{bar_y:.1f}" '
+            f'width="{bar_length:.1f}" height="{thickness}" rx="4" fill="{ACCENT}" '
+            f'data-label="{_escape(label)}" data-value="{_escape(fmt(value) + suffix)}"/>'
         )
         parts.append(
-            f'<rect class="chart-bar" x="{plot_left}" y="{y + 6:.1f}" '
-            f'width="{bar_length:.1f}" height="{row - 14}" fill="{ACCENT}"/>'
+            f'<rect x="{plot_left}" y="{bar_y:.1f}" width="{min(4.0, bar_length):.1f}" '
+            f'height="{thickness}" fill="{ACCENT}"/>'
         )
         # Every bar prints its own value, so no meaning rests on length alone.
         parts.append(
-            f'<text x="{plot_left + bar_length + 8:.1f}" y="{y + row / 2 + 4:.1f}" '
+            f'<text x="{plot_left + bar_length + 8:.1f}" y="{bar_y + 12.5:.1f}" '
             f'fill="{INK}" font-weight="600">{_escape(fmt(value))}</text>'
         )
     parts.append("</g>")
 
-    baseline_y = PAD_TOP + row * len(categories)
+    baseline_y = top + row * len(categories)
     parts.append(
-        f'<line x1="{plot_left}" y1="{PAD_TOP}" x2="{plot_left}" '
-        f'y2="{baseline_y:.1f}" stroke="{AXIS}" stroke-width="1.5"/>'
+        f'<line x1="{plot_left}" y1="{top + 16}" x2="{plot_left}" '
+        f'y2="{baseline_y - 6:.1f}" stroke="{AXIS}" stroke-width="1"/>'
     )
-    parts.extend(_axis_titles(x_label, y_label, width, height, baseline_y))
+    if x_label:
+        parts.append(
+            f'<text x="{plot_left}" y="{height - 8}" fill="{AXIS}" '
+            f'font-size="{FONT_SIZE}" font-weight="600">{_escape(x_label)}</text>'
+        )
     parts.append("</svg>")
     return "".join(parts)
 
@@ -366,17 +428,17 @@ def bar_chart(
 def _axis_titles(
     x_label: str, y_label: str, width: int, height: int, plot_bottom: float
 ) -> list[str]:
+    """The axis titles. The y-axis title sits above the plot, horizontal."""
     parts = []
     if x_label:
         parts.append(
-            f'<text x="{width / 2:.0f}" y="{height - 10}" text-anchor="middle" '
-            f'fill="{AXIS}" font-size="12" font-weight="600">{_escape(x_label)}</text>'
+            f'<text x="{PAD_LEFT + (width - PAD_LEFT - PAD_RIGHT) / 2:.0f}" y="{height - 6}" '
+            f'text-anchor="middle" fill="{AXIS}" font-size="{FONT_SIZE}" '
+            f'font-weight="600">{_escape(x_label)}</text>'
         )
     if y_label:
-        centre = PAD_TOP + (plot_bottom - PAD_TOP) / 2
         parts.append(
-            f'<text x="14" y="{centre:.0f}" text-anchor="middle" fill="{AXIS}" '
-            f'font-size="12" font-weight="600" '
-            f'transform="rotate(-90 14 {centre:.0f})">{_escape(y_label)}</text>'
+            f'<text x="0" y="14" fill="{AXIS}" font-size="{FONT_SIZE}" '
+            f'font-weight="600">{_escape(y_label)}</text>'
         )
     return parts

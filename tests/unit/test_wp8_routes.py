@@ -287,14 +287,14 @@ def test_a_section_with_no_data_shows_no_chart(client):
 
     industry = page[page.index("Private sector industry employment"):]
     industry = industry[: industry.index("Population and income")]
-    assert "<svg" not in industry
+    assert 'role="img"' not in industry
     assert "There is no industry data" in industry
 
 
 def test_the_other_sections_still_render_when_one_is_empty(client):
     page = _text(client.get(f"/county/{NO_QCEW}/"))
 
-    assert page.count("<svg") >= 2, "unemployment and labor force should still chart"
+    assert page.count('role="img"') >= 2, "unemployment and labor force should still chart"
     assert "Total population" in page
 
 
@@ -396,7 +396,7 @@ def test_chart_tables_are_collapsed_and_the_acs_table_is_not(client):
     """
     page = _text(client.get(f"/county/{COMPLETE}/"))
 
-    charts = page.count('<svg')
+    charts = page.count('<svg xmlns="http://www.w3.org/2000/svg" role="img"')
     assert page.count("<details") == charts == 3, "one disclosure per chart"
     assert " open" not in page[page.index("<details") : page.index("<summary>")]
 

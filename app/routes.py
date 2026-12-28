@@ -53,6 +53,8 @@ them, so this is WP-8's responsibility at every call site.
 
 from __future__ import annotations
 
+import calendar
+from collections import Counter
 from datetime import date, datetime, timedelta
 
 from flask import Blueprint, abort, current_app, jsonify, redirect, render_template
@@ -165,8 +167,9 @@ def _line_section(rows: list[dict], title: str, unit: str, y_label: str) -> dict
             describe_trend(series, unit=unit),
             "Month",
             y_label,
-            width=740,
-            height=360,
+            width=560,
+            height=240,
+            unit=unit,
         )
     except ChartError:
         return empty
@@ -184,6 +187,140 @@ def _line_section(rows: list[dict], title: str, unit: str, y_label: str) -> dict
         ],
     }
 
+
+# --- Key figures (28 December 2026) -----------------------------------------
+#
+# The top of each profile shows the latest value of each measure, so a reader
+# sees the result without a scroll. Each value is also in a chart table or in
+# the population table below it.
+
+
+def _month_name(period: tuple[int, int]) -> str:
+    year, month = period
+    return f"{calendar.month_name[month]} {year}"
+
+
+def _latest_change(rows: list[dict]) -> dict | None:
+    """The latest value, and the value 12 months before it.
+
+    If that month has no value (for example October 2025), the comparison uses
+    the nearest earlier month that has one, and the text names that month.
+    """
+    if not rows:
+        return None
+    by_month = {(row["year"], row["month"]): float(row["value"]) for row in rows if row["value"] is not None}
+    if not by_month:
+        return None
+    latest = max(by_month)
+    target = (latest[0] - 1, latest[1])
+    prior_period = target if target in by_month else max((k for k in by_month if k < target), default=None)
+    return {
+        "value": by_month[latest],
+        "period": latest,
+        "prior": by_month.get(prior_period) if prior_period else None,
+        "prior_period": prior_period,
+    }
+
+
+def _delta(change: dict, *, up_is_good: bool, percent: bool) -> dict | None:
+    if change is None or change["prior"] is None:
+        return None
+    since = _month_name(change["prior_period"])
+    if percent:
+        amount = (change["value"] - change["prior"]) / change["prior"] * 100 if change["prior"] else 0.0
+        unit = "percent"
+    else:
+        amount = change["value"] - change["prior"]
+        unit = "percentage points"
+    amount = round(amount, 1)
+    if amount == 0:
+        return {"text": f"No change since {since}", "tone": "neutral", "direction": None}
+    direction = "up" if amount > 0 else "down"
+    good = (direction == "up") == up_is_good
+    return {
+        "text": f"{'Up' if amount > 0 else 'Down'} {abs(amount):.1f} {unit} since {since}",
+        "tone": "good" if good else "bad",
+        "direction": direction,
+    }
+
+
+def _profile_stats(unemployment, labor_force, industries, measures) -> list[dict]:
+    stats: list[dict] = []
+    rate = _latest_change(unemployment)
+    if rate:
+        stats.append({
+            "label": "Unemployment rate", "icon": "trending_up",
+            "value": f"{rate['value']:.1f}%", "note": _month_name(rate["period"]),
+            "delta": _delta(rate, up_is_good=False, percent=False),
+        })
+    force = _latest_change(labor_force)
+    if force:
+        stats.append({
+            "label": "Labor force", "icon": "groups",
+            "value": f"{force['value']:,.0f}", "note": _month_name(force["period"]),
+            "delta": _delta(force, up_is_good=True, percent=True),
+        })
+    by_variable = {m["variable_id"]: m for m in measures}
+    years = f"ACS 5-Year, {measures[0]['year'] - 4}–{measures[0]['year']}" if measures else ""
+    population = by_variable.get("B01003_001E")
+    if population and population["value"] is not None:
+        stats.append({
+            "label": "Population", "icon": "location_on",
+            "value": f"{float(population['value']):,.0f}", "note": years, "delta": None,
+        })
+    income = by_variable.get("B19013_001E")
+    if income and income["value"] is not None:
+        moe = income["margin_of_error"]
+        note = f"Plus or minus ${float(moe):,.0f}. {years}" if moe is not None else years
+        stats.append({
+            "label": "Median household income", "icon": "attach_money",
+            "value": f"${float(income['value']):,.0f}", "note": note, "delta": None,
+        })
+    if industries and industries[0]["avg_employment"] is not None:
+        top = industries[0]
+        stats.append({
+            "label": "Largest private industry", "icon": "work",
+            "value": f"{top['avg_employment']:,} jobs",
+            "note": f"{top['industry_title'] or top['naics_code']}, {top['year']} Q{top['quarter']}",
+            "delta": None,
+        })
+    return stats
+
+
+def _rankings(counties: list[dict], size: int = 5) -> dict | None:
+    """The counties with the highest and lowest unemployment rate in one month.
+
+    The month is the newest month that most counties have. BLS publishes the
+    District of Columbia, a state-level area, before the other counties, so
+    the newest month of all would compare only one area.
+    """
+    by_county: dict[str, dict[tuple[int, int], float]] = {}
+    for county in counties:
+        rows = get_laus_series(county["fips"], UNEMPLOYMENT_RATE, 3)
+        values = {(r["year"], r["month"]): float(r["value"]) for r in rows if r["value"] is not None}
+        if values:
+            by_county[county["fips"]] = values
+    if not by_county:
+        return None
+    newest = Counter(max(values) for values in by_county.values())
+    period = max(newest, key=lambda p: (newest[p], p))
+    current = sorted(
+        ((values[period], county) for county in counties
+         if period in (values := by_county.get(county["fips"], {}))),
+        key=lambda item: (item[0], item[1]["name"]),
+    )
+
+    def entry(item):
+        value, county = item
+        return {"fips": county["fips"], "name": county["name"],
+                "state_name": county["state_name"], "value": f"{value:.1f}%"}
+
+    return {
+        "period": _month_name(period),
+        "count": len(current),
+        "highest": [entry(item) for item in reversed(current[-size:])],
+        "lowest": [entry(item) for item in current[:size]],
+    }
 
 @bp.route("/")
 def index():
@@ -205,6 +342,7 @@ def index():
         states_text=_join_names(sorted({county["state_name"] for county in counties})),
         profile_base=url_for("main.index") + "county/",
         default_fips=DEFAULT_COUNTY,
+        rankings=_rankings(counties),
         vintages=_vintages(),
     )
 
@@ -238,7 +376,8 @@ def county_profile(fips: str):
                 ),
                 "Average monthly employment (people)",
                 "",
-                width=740,
+                width=560,
+                unit="people",
             ),
             "headers": [
                 "Industry",
@@ -258,6 +397,10 @@ def county_profile(fips: str):
     return render_template(
         "profile.html",
         county=county,
+        stats=_profile_stats(unemployment, labor_force, industries, measures),
+        counties=list_counties(with_data=True),
+        profile_base=url_for("main.index") + "county/",
+        default_fips=fips,
         unemployment=_line_section(
             unemployment,
             f"Unemployment rate, {county['name']}",

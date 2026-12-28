@@ -2,14 +2,20 @@
 ----------------------------------------
 USWDS with settings overrides
 ----------------------------------------
-Uncomment the following lines and add a list of changed settings
-in the form $setting: value,
+County Trends uses Public Sans for all text, so that the dashboard has one
+type family: headings, body text, leads and the figures. (28 December 2026)
 ----------------------------------------
 */
 
-//
-//  @use "uswds-core" with (
-//    $setting: value,
-//    $setting: value
-//  );
-//
+@use "uswds-core" with (
+  $theme-show-notifications: false,
+  $theme-font-type-sans: "public-sans",
+  $theme-font-role-heading: "sans",
+  $theme-font-role-body: "sans",
+  $theme-font-role-ui: "sans",
+  $theme-lead-font-family: "sans",
+  $theme-grid-container-max-width: "widescreen",
+  $theme-header-max-width: "widescreen",
+  $theme-footer-max-width: "widescreen",
+  $theme-style-body-element: true
+);

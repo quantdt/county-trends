@@ -11,22 +11,29 @@
 {% block title %}Page not found — County Trends{% endblock %}
 
 {% block main %}
-<h1>We cannot find this page</h1>
+<section class="ct-hero" aria-labelledby="page-title">
+  <div class="grid-container">
+    <h1 id="page-title" class="ct-hero__title">We cannot find this page</h1>
+    <p class="ct-hero__lead">
+      The address does not agree with a page on this site. For example, the
+      county code in the address can be incorrect.
+    </p>
+  </div>
+</section>
 
-<p class="usa-intro">
-  The address does not agree with a page on this site. For example, the
-  county code in the address can be incorrect.
-</p>
-
-<h2>What you can do</h2>
+<div class="grid-container ct-body">
+<section class="ct-card" aria-labelledby="next-steps">
+<h2 id="next-steps">What you can do</h2>
 <ul class="usa-list">
   <li>Go to the <a href="{{ url_for('main.index') }}">list of counties</a>, and select a county.</li>
 </ul>
 
-<p class="margin-top-4">
+<p class="margin-top-2">
   The address of a county profile has the form
   <code>{{ url_for('main.county_profile', fips='51059') }}</code>. The number
   51059 is the five-digit FIPS code of Fairfax County, Virginia. The first two
   digits are the state, and the last three digits are the county.
 </p>
+</section>
+</div>
 {% endblock %}

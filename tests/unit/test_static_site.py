@@ -259,3 +259,75 @@ def test_an_sslmode_in_the_url_has_priority(monkeypatch):
 
     db_module.build_engine("postgresql+psycopg://u:p@localhost/x", require_ssl=False)
     assert seen["connect_args"] == {}
+
+
+# --- Dashboard (28 December 2026) ---------------------------------------------
+
+
+def _rows(values: dict[tuple[int, int], float]) -> list[dict]:
+    return [{"year": y, "month": m, "value": v} for (y, m), v in sorted(values.items())]
+
+
+def test_a_change_compares_with_12_months_before():
+    from app.routes import _delta, _latest_change
+
+    change = _latest_change(_rows({(2025, 10): 3.0, (2026, 9): 3.1, (2026, 10): 3.4}))
+    delta = _delta(change, up_is_good=False, percent=False)
+    assert delta["text"] == "Up 0.4 percentage points since October 2025"
+    assert delta["tone"] == "bad" and delta["direction"] == "up"
+
+
+def test_a_change_skips_a_month_with_no_value_and_names_the_month_it_uses():
+    from app.routes import _delta, _latest_change
+
+    # October 2025 has no value (the lapse in appropriations).
+    change = _latest_change(_rows({(2025, 9): 640000, (2026, 10): 627200}))
+    delta = _delta(change, up_is_good=True, percent=True)
+    assert delta["text"] == "Down 2.0 percent since September 2025"
+    assert delta["tone"] == "bad"
+
+
+def test_no_earlier_value_gives_no_change():
+    from app.routes import _delta, _latest_change
+
+    assert _delta(_latest_change(_rows({(2026, 10): 3.4})), up_is_good=False, percent=False) is None
+
+
+def test_the_profile_shows_the_key_figures(site):
+    page = " ".join((site / "county" / FAIRFAX / "index.html").read_text(encoding="utf-8").split())
+    for label in ("Unemployment rate", "Labor force", "Population", "Largest private industry"):
+        assert f"</svg> {label} </p>" in page, label
+    assert "1,147,837" in page and "147,450 jobs" in page
+
+
+def test_the_axis_uses_round_compact_ticks():
+    from app.charts import _nice_ticks, tick_format
+
+    ticks = _nice_ticks([624403, 652481])
+    assert ticks == [620000, 630000, 640000, 650000, 660000]
+    assert tick_format(ticks)(640000) == "640K"
+    assert _nice_ticks([2.7, 3.9]) == [2.5, 3.0, 3.5, 4.0]
+
+
+def test_the_ranking_uses_the_month_that_most_counties_have(monkeypatch):
+    from app import routes
+
+    data = {
+        "11001": {(2026, 11): 4.7, (2026, 10): 4.6},
+        "51059": {(2026, 10): 3.4},
+        "51013": {(2026, 10): 2.9},
+    }
+    monkeypatch.setattr(routes, "get_laus_series", lambda fips, code, months: _rows(data[fips]))
+    counties = [{"fips": f, "name": n, "state_name": "Virginia"} for f, n in
+                (("11001", "District of Columbia"), ("51059", "Fairfax County"), ("51013", "Arlington County"))]
+    result = routes._rankings(counties, size=2)
+    assert result["period"] == "October 2026" and result["count"] == 3
+    assert [item["name"] for item in result["highest"]] == ["District of Columbia", "Fairfax County"]
+    assert [item["value"] for item in result["lowest"]] == ["2.9%", "3.4%"]
+
+
+def test_each_marker_carries_the_readout_values():
+    series = [("2026-09", 3.3), ("2026-10", 3.4)]
+    svg = line_chart(series, "Rate", describe_trend(series, unit="percent"), "Month", "Rate", unit="percent")
+    assert 'data-label="2026-10" data-value="3.4 percent"' in svg
+    assert 'class="chart-crosshair"' in svg and 'visibility="hidden"' in svg

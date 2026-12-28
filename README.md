@@ -15,7 +15,9 @@ Each county profile has four sections:
 - The largest private sector industries, with their employment and their average weekly wage (BLS QCEW)
 - The population, the income and the education level, with margins of error (Census ACS 5-Year)
 
-Each chart has a data table with the exact values. Each section shows the date of its last data update. If a month has no value, for example October 2025, the chart shows a gap, and a note gives the reason.
+The top of each profile shows the key figures. These are the latest unemployment rate and labor force, with the change in 12 months. They also include the population, the median household income and the largest private industry. The four sections are cards, two in each row on a desktop.
+
+Each chart has a data table with the exact values. On a chart, a pointer or the arrow keys show the value of each month or bar. Each section shows the date of its last data update. If a month has no value, for example October 2025, the chart shows a gap, and a note gives the reason.
 
 The demo shows these methods and standards:
 

@@ -10,43 +10,87 @@
   value is unknown".
 #}
 {% extends "base.html" %}
-{% from "_macros.html" import chart_with_table, no_data, vintage %}
+{% from "_macros.html" import chart_with_table, no_data, vintage, stat_tile, county_select %}
 
 {% block title %}{{ county.name }}, {{ county.state_name }} — County Trends{% endblock %}
 
 {% block main %}
-<h1>{{ county.name }}, {{ county.state_name }}</h1>
-<p class="usa-intro">
-  Labor market and population data for this county. The FIPS code is
-  {{ county.fips }}.
-</p>
-<p><a href="{{ url_for('main.index') }}">Select a different county</a></p>
+<section class="ct-hero" aria-labelledby="page-title">
+  <div class="grid-container">
+    <div class="grid-row grid-gap-4 flex-align-end">
+      <div class="desktop:grid-col-7">
+        <nav aria-label="Breadcrumb">
+          <ol class="ct-crumbs">
+            <li><a href="{{ url_for('main.index') }}">County Trends</a></li>
+            <li>{{ county.state_name }}</li>
+          </ol>
+        </nav>
+        <h1 id="page-title" class="ct-hero__title">{{ county.name }}, {{ county.state_name }}</h1>
+        <p class="ct-hero__lead">
+          Labor market and population data for this county. The FIPS code is
+          {{ county.fips }}.
+        </p>
+      </div>
+      <div class="desktop:grid-col-5">
+        {#
+          The switcher replaces the old "Select a different county" link, so
+          that a reader can go to a different county from the top of the page.
+          The link to the list of all counties stays for readers without
+          JavaScript.
+        #}
+        <form class="usa-form ct-switcher maxw-none" id="county-form" action="{{ url_for('main.index') }}" method="get"
+              data-profile-base="{{ profile_base }}">
+          <div class="ct-switcher__row">
+            <div class="flex-fill">{{ county_select(counties, default_fips, "Select a different county") }}</div>
+            <button class="usa-button usa-button--accent-cool" type="submit">Show the profile</button>
+          </div>
+        </form>
+        <p class="font-body-3xs margin-bottom-0"><a href="{{ url_for('main.index') }}">Select a different county</a> from the list of all counties</p>
+      </div>
+    </div>
+  </div>
+</section>
 
+<div class="grid-container ct-body">
+{% if stats %}
+<section aria-labelledby="key-figures">
+  <h2 id="key-figures" class="usa-sr-only">Key figures</h2>
+  <ul class="ct-stats">
+    {% for stat in stats %}{{ stat_tile(stat) }}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<div class="ct-grid">
 {# --- 1. Unemployment trend --- #}
-<h2>Unemployment</h2>
+<section class="ct-card" aria-labelledby="unemployment">
+<h2 id="unemployment">Unemployment</h2>
 {% if unemployment.svg %}
   {{ chart_with_table(unemployment.svg, unemployment.headers, unemployment.rows,
        "Unemployment rate by month, " ~ county.name ~ ", " ~ county.state_name) }}
   {% for note in unemployment.notes %}
-  <p class="font-body-3xs text-base-dark">{{ note }}</p>
+  <p class="ct-card__note">{{ note }}</p>
   {% endfor %}
 {% else %}
   {{ no_data("There is no unemployment data for this county.") }}
 {% endif %}
 {{ vintage(vintages.laus.title, vintages.laus.refreshed_on, vintages.laus.stale) }}
+</section>
 
 {# --- 2. Labor force size --- #}
-<h2>Labor force size</h2>
+<section class="ct-card" aria-labelledby="labor-force">
+<h2 id="labor-force">Labor force size</h2>
 {% if labor_force.svg %}
   {{ chart_with_table(labor_force.svg, labor_force.headers, labor_force.rows,
        "Labor force by month, " ~ county.name ~ ", " ~ county.state_name) }}
   {% for note in labor_force.notes %}
-  <p class="font-body-3xs text-base-dark">{{ note }}</p>
+  <p class="ct-card__note">{{ note }}</p>
   {% endfor %}
 {% else %}
   {{ no_data("There is no labor force data for this county.") }}
 {% endif %}
 {{ vintage(vintages.laus.title, vintages.laus.refreshed_on, vintages.laus.stale) }}
+</section>
 
 {# --- 3. Industry employment and wages --- #}
 {#
@@ -54,8 +98,9 @@
   private ownership only, so government employment is absent. Saying so is
   what keeps the figure honest.
 #}
-<h2>Private sector industry employment and wages</h2>
-<p>
+<section class="ct-card" aria-labelledby="industries">
+<h2 id="industries">Private sector industry employment and wages</h2>
+<p class="ct-card__lead">
   This section does not include government employment. The Quarterly Census
   of Employment and Wages gives the industry data for each type of ownership.
   This section shows only the private sector.
@@ -67,9 +112,11 @@
   {{ no_data("There is no industry data for this county.") }}
 {% endif %}
 {{ vintage(vintages.qcew.title, vintages.qcew.refreshed_on, vintages.qcew.stale) }}
+</section>
 
 {# --- 4. Population and income context --- #}
-<h2>Population and income</h2>
+<section class="ct-card" aria-labelledby="population">
+<h2 id="population">Population and income</h2>
 {% if measures %}
 {#
   This table is written out rather than built by chart_with_table, because it
@@ -108,7 +155,7 @@
     </tbody>
   </table>
 </div>
-<p class="font-body-3xs text-base-dark">
+<p class="ct-card__note">
   A margin of error shows the range that probably contains the true value.
   "Not applicable" means that the Census Bureau gives no margin of error for
   that measure. The reason is that the Census Bureau controls the estimate to
@@ -118,6 +165,9 @@
   {{ no_data("There is no population or income data for this county.") }}
 {% endif %}
 {{ vintage(vintages.acs.title, vintages.acs.refreshed_on, vintages.acs.stale) }}
+</section>
+</div>
+</div>
 {% endblock %}
 
 {% block data_vintage %}

@@ -81,3 +81,493 @@ a fixed 740-pixel chart would have failed.
     margin-bottom: units(1);
   }
 }
+
+/*
+Dashboard layout (28 December 2026).
+
+The profile shows the result first: a header band with the county and a
+county switcher, then a row of key figures, then the four sections as cards,
+two in each row on a desktop. A reader sees the main figures and two charts
+without a scroll. On a small screen, the cards are in one column.
+*/
+
+body {
+  background-color: color("base-lightest");
+}
+
+.usa-header {
+  background-color: color("white");
+  border-bottom: 1px solid color("base-lighter");
+}
+
+/* The logo on the left and one text link on the right, on all screens. */
+.usa-header--basic .usa-nav-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: units(1) units(3);
+  padding-bottom: units(1);
+}
+
+/* The USWDS clearfix is a flex item here, and pushes the link to the middle. */
+.usa-header--basic .usa-nav-container::after {
+  content: none;
+}
+
+.usa-header--basic .usa-navbar {
+  border-bottom: 0;
+  height: auto;
+}
+
+.ct-header-link {
+  font-size: size("ui", "2xs");
+  margin: 0;
+
+  @include at-media("desktop") {
+    padding-top: units(2);
+  }
+}
+
+/* --- Header band --------------------------------------------------------- */
+
+.ct-hero {
+  background-color: color("primary-darker");
+  color: color("white");
+  padding: units(2) 0 units(3);
+
+  a {
+    color: color("white");
+  }
+
+  /* The default focus colour is too dark on this band. */
+  a:focus,
+  button:focus,
+  select:focus {
+    outline-color: color("white");
+  }
+}
+
+.ct-eyebrow {
+  margin: 0;
+  font-size: size("ui", "2xs");
+  font-weight: font-weight("bold");
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: color("blue-10");
+}
+
+.ct-hero__title {
+  margin: units(0.5) 0 0;
+  font-size: size("ui", "2xl");
+  line-height: line-height("ui", 1);
+
+  @include at-media("tablet") {
+    font-size: size("ui", "3xl");
+  }
+}
+
+.ct-hero__lead {
+  margin: units(1) 0 0;
+  max-width: measure(4);
+  font-size: size("ui", "sm");
+  line-height: line-height("ui", 4);
+  color: color("blue-10");
+}
+
+.ct-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: units(1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: size("ui", "2xs");
+  color: color("blue-10");
+
+  li + li::before {
+    content: "/";
+    margin-right: units(1);
+  }
+}
+
+.ct-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: units(1) units(3);
+  margin: units(2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: size("ui", "xs");
+  color: color("blue-10");
+
+  strong {
+    color: color("white");
+    font-size: size("ui", "md");
+  }
+}
+
+/* The county switcher and the selector panel. */
+.ct-panel {
+  margin-top: units(3);
+  padding: units(2) units(3) units(3);
+  background-color: color("white");
+  color: color("ink");
+  border-radius: radius("lg");
+
+  @include at-media("desktop") {
+    margin-top: 0;
+  }
+
+  .usa-label {
+    margin-top: 0;
+    font-weight: font-weight("bold");
+  }
+
+  .usa-select {
+    max-width: none;
+  }
+
+  a,
+  a:visited {
+    color: color("primary");
+  }
+}
+
+.ct-switcher {
+  margin-top: units(3);
+
+  @include at-media("desktop") {
+    margin-top: 0;
+  }
+
+  .usa-label {
+    margin-top: 0;
+    color: color("white");
+    font-weight: font-weight("bold");
+  }
+
+  .ct-switcher__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: units(1);
+    align-items: flex-end;
+  }
+
+  .usa-select {
+    flex: 1 1 14rem;
+    max-width: none;
+    margin-top: units(1);
+  }
+
+  .usa-button {
+    margin: 0;
+  }
+}
+
+/* --- Body ------------------------------------------------------------------ */
+
+.ct-body {
+  padding-top: units(3);
+  padding-bottom: units(5);
+}
+
+/* Key figures: one row on a wide screen, more rows on a narrow one. */
+.ct-stats {
+  display: grid;
+  gap: units(2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include at-media("tablet") {
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}
+
+.ct-stat {
+  min-width: 0;
+  padding: units(1.5);
+
+  @include at-media("tablet") {
+    padding: units(2) units(2.5);
+  }
+
+  background-color: color("white");
+  border: 1px solid color("base-lighter");
+  border-top: units(0.5) solid color("primary");
+  border-radius: radius("md");
+
+  p {
+    margin: 0;
+  }
+}
+
+.ct-stat__label {
+  display: flex;
+  gap: units(1);
+  align-items: center;
+  font-size: size("ui", "2xs");
+  font-weight: font-weight("bold");
+  color: color("base-dark");
+
+  .usa-icon {
+    flex: none;
+    color: color("primary");
+  }
+}
+
+.ct-stat__value {
+  margin-top: units(1) !important;
+  font-size: size("ui", "lg");
+  overflow-wrap: anywhere;
+
+  @include at-media("tablet") {
+    font-size: size("ui", "xl");
+  }
+
+  font-weight: font-weight("bold");
+  line-height: line-height("ui", 1);
+  color: color("ink");
+}
+
+.ct-stat__delta {
+  display: flex;
+  gap: units(0.5);
+  align-items: center;
+  margin-top: units(1) !important;
+  font-size: size("ui", "3xs");
+  font-weight: font-weight("bold");
+
+  .usa-icon {
+    flex: none;
+  }
+}
+
+/* The words "Up" and "Down" carry the direction, so colour is never alone. */
+.ct-stat__delta--good {
+  color: color("green-cool-70v");
+}
+
+.ct-stat__delta--bad {
+  color: color("red-60v");
+}
+
+.ct-stat__delta--neutral {
+  color: color("base-dark");
+}
+
+.ct-stat__note {
+  margin-top: units(0.5) !important;
+  font-size: size("ui", "3xs");
+  line-height: line-height("ui", 3);
+  color: color("base-dark");
+}
+
+/* Cards: two in each row on a desktop. */
+.ct-grid {
+  display: grid;
+  gap: units(3);
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: units(3);
+
+  @include at-media("desktop") {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ct-card {
+  min-width: 0;
+  padding: units(2) units(3) units(1.5);
+  background-color: color("white");
+  border: 1px solid color("base-lighter");
+  border-radius: radius("md");
+
+  > h2 {
+    margin: 0;
+    font-size: size("ui", "md");
+  }
+
+  .usa-table {
+    margin-top: 0;
+    font-size: size("ui", "2xs");
+
+    th,
+    td {
+      padding: units(1) units(1.5);
+    }
+  }
+
+  .usa-alert {
+    margin-top: units(1);
+  }
+}
+
+.ct-card__lead {
+  margin: units(0.5) 0 units(1);
+  font-size: size("ui", "2xs");
+  line-height: line-height("ui", 3);
+  color: color("base-dark");
+}
+
+.ct-card__note {
+  margin: units(0.5) 0;
+  font-size: size("ui", "3xs");
+  line-height: line-height("ui", 3);
+  color: color("base-dark");
+}
+
+/* --- Charts ---------------------------------------------------------------- */
+
+.chart-with-table__figure svg text {
+  font-family: family("ui");
+}
+
+.ct-chart {
+  position: relative;
+
+  &:focus-visible {
+    outline: 0.25rem solid color("blue-40v");
+    outline-offset: units(0.5);
+  }
+
+  .chart-point.is-active,
+  .chart-bar.is-active {
+    opacity: 0.75;
+  }
+}
+
+/* The hover and keyboard readout. Each value is also in the data table. */
+.ct-tooltip {
+  position: absolute;
+  z-index: 2;
+  padding: units(0.5) units(1);
+  background-color: color("ink");
+  color: color("white");
+  border-radius: radius("sm");
+  font-family: family("ui");
+  font-size: size("ui", "3xs");
+  line-height: line-height("ui", 2);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - #{units(1.5)}));
+
+  strong {
+    display: block;
+    font-size: size("ui", "2xs");
+  }
+}
+
+/* --- Selector page --------------------------------------------------------- */
+
+.ct-rank {
+  margin: units(1) 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+
+  li {
+    display: grid;
+    grid-template-columns: units(3) 1fr auto;
+    gap: units(1);
+    align-items: baseline;
+    padding: units(1) 0;
+    border-top: 1px solid color("base-lighter");
+    counter-increment: rank;
+    font-size: size("ui", "xs");
+
+    &::before {
+      content: counter(rank);
+      color: color("base-dark");
+      font-weight: font-weight("bold");
+    }
+  }
+}
+
+.ct-rank__state {
+  display: block;
+  font-size: size("ui", "3xs");
+  color: color("base-dark");
+}
+
+.ct-rank__value {
+  font-weight: font-weight("bold");
+  font-variant-numeric: tabular-nums;
+}
+
+.ct-features {
+  display: grid;
+  gap: units(2);
+  grid-template-columns: minmax(0, 1fr);
+  margin: units(1.5) 0 units(1);
+  padding: 0;
+  list-style: none;
+
+  @include at-media("tablet") {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include at-media("desktop") {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  li {
+    display: flex;
+    gap: units(1);
+    align-items: flex-start;
+    font-size: size("ui", "2xs");
+    line-height: line-height("ui", 4);
+  }
+
+  .usa-icon {
+    flex: none;
+    color: color("primary");
+  }
+}
+
+.ct-directory {
+  display: grid;
+  gap: units(2);
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: units(1.5);
+
+  @include at-media("tablet") {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  details {
+    padding: units(1.5) units(2);
+    background-color: color("white");
+    border: 1px solid color("base-lighter");
+    border-radius: radius("md");
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: font-weight("bold");
+
+    &:focus-visible {
+      outline: 0.25rem solid color("blue-40v");
+    }
+  }
+
+  ul {
+    margin: units(1) 0 0;
+    padding: 0;
+    list-style: none;
+    columns: 2;
+    column-gap: units(2);
+    font-size: size("ui", "2xs");
+  }
+
+  li {
+    padding: units(0.5) 0;
+    break-inside: avoid;
+  }
+}
+
+.ct-section-title {
+  margin: units(4) 0 0;
+  font-size: size("ui", "md");
+}

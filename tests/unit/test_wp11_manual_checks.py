@@ -107,7 +107,8 @@ def test_no_fixed_pixel_width_forces_horizontal_scroll(page):
     """Content must reflow at 320 pixels rather than force a scrollbar."""
     assert not re.search(r'style="[^"]*width:\s*\d{3,}px', page)
     # The chart carries a viewBox and is scaled by CSS, never a fixed width.
-    for svg in re.findall(r"<svg[^>]*>", page):
+    # Charts only. The USWDS icons (aria-hidden) are sized by CSS.
+    for svg in re.findall(r'<svg[^>]*role="img"[^>]*>', page):
         assert "viewBox" in svg, f"an SVG without a viewBox cannot scale: {svg}"
 
 
@@ -146,6 +147,8 @@ def test_every_value_is_present_without_scripting(page):
 def test_each_chart_carries_a_title_and_a_description(page):
     """What NVDA announces has to exist before a person can hear it."""
     for svg in re.findall(r"<svg.*?</svg>", page, re.DOTALL):
+        if 'aria-hidden="true"' in svg.split(">", 1)[0]:
+            continue  # a decorative USWDS icon, hidden from assistive technology
         assert 'role="img"' in svg
         assert "<title" in svg and "<desc" in svg
         labelled = re.search(r'aria-labelledby="([^"]+)"', svg)
@@ -173,7 +176,7 @@ def test_no_meaning_is_carried_by_colour_alone(page):
     A reader who cannot distinguish the colours loses nothing, because the
     data table beside each chart carries the same numbers.
     """
-    charts = len(re.findall(r"<svg", page))
+    charts = len(re.findall(r'<svg[^>]*role="img"', page))
     tables = len(re.findall(r"<table", page))
 
     assert tables >= charts, "a chart without a table would depend on colour"
