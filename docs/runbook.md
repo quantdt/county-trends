@@ -1,4 +1,4 @@
-# Runbook — County Profile
+# Runbook — County Trends
 
 Document 4 of the documentation set (Specification section 11).
 
@@ -20,7 +20,7 @@ This runbook tells you how to deploy the site, refresh its data, and recover fro
 
 ## 1. What this application is
 
-The County Profile is a Flask application. It reads a PostgreSQL database, and it makes one profile page for each county. On GitHub Pages, Frozen-Flask writes each page to a file, and no server runs.
+County Trends is a Flask application. It reads a PostgreSQL database, and it makes one profile page for each county. On GitHub Pages, Frozen-Flask writes each page to a file, and no server runs.
 
 | Layer | Function | Location |
 | --- | --- | --- |

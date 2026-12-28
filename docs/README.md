@@ -1,4 +1,4 @@
-# Documentation — County Profile
+# Documentation — County Trends
 
 Version 3.0 · 28 December 2026 · Quantitative Data Technologies, LLC
 

@@ -1,7 +1,7 @@
 [project]
 name = "county-trends"
 version = "0.1.0"
-description = "County Profile. Labor market and population data for each county in Virginia, Maryland and the District of Columbia."
+description = "County Trends. Labor market and population data for each county in Virginia, Maryland and the District of Columbia."
 requires-python = ">=3.13"
 
 # Spec section 4.3: pin every version. Do not use a floating range.

@@ -1,4 +1,4 @@
-# Secure Software Development Attestation — County Profile
+# Secure Software Development Attestation — County Trends
 
 Document 8 of the documentation set (Specification section 11).
 
@@ -34,7 +34,7 @@ QDT prepared this document against the CISA Secure Software Development Attestat
 | Field | Value |
 | --- | --- |
 | Producer | Quantitative Data Technologies, LLC |
-| Software | County Profile (Demo A1) |
+| Software | County Trends |
 | Version | 0.1.0 |
 | Description | A Flask application that shows county labor market and population data from PostgreSQL. It is deployed as a static site on GitHub Pages. |
 

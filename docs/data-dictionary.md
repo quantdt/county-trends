@@ -1,4 +1,4 @@
-# Data dictionary — County Profile
+# Data dictionary — County Trends
 
 Document 3 of the documentation set (Specification section 11).
 

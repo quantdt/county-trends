@@ -2,7 +2,7 @@
   "name": "county-trends",
   "version": "0.1.0",
   "private": true,
-  "description": "County Profile frontend build. USWDS 3.x compiled with @uswds/compile (Gulp 5).",
+  "description": "County Trends frontend build. USWDS 3.x compiled with @uswds/compile (Gulp 5).",
   "engines": {
     "node": "24.x"
   },

@@ -23,7 +23,7 @@
   <meta http-equiv="Content-Security-Policy" content="{{ csp_meta }}">
   <meta name="referrer" content="no-referrer">
   {# Each page sets its own title, so no two pages share one. #}
-  <title>{% block title %}County Profile{% endblock %}</title>
+  <title>{% block title %}County Trends{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='img/favicons/favicon.ico') }}" sizes="any">
 </head>
@@ -46,8 +46,8 @@
     <div class="usa-navbar">
       <div class="usa-logo">
         <em class="usa-logo__text">
-          <a href="{{ url_for('main.index') }}" title="County Profile home">
-            County Profile
+          <a href="{{ url_for('main.index') }}" title="County Trends home">
+            County Trends
           </a>
         </em>
       </div>

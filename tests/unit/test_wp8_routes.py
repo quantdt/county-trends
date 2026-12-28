@@ -135,7 +135,7 @@ def test_the_selector_page_is_served(client):
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "County Profile" in _text(response)
+    assert "County Trends" in _text(response)
 
 
 def test_the_profile_page_is_served(client):

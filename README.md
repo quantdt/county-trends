@@ -1,4 +1,4 @@
-# County Profile
+# County Trends
 
 Labor market and population data for each county in Virginia, Maryland and the District of Columbia, on one accessible page for each county.
 

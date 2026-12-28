@@ -1,4 +1,4 @@
-# Software Bill of Materials — County Profile
+# Software Bill of Materials — County Trends
 
 Document 7 of the documentation set (Specification section 11).
 

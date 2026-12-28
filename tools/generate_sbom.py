@@ -175,7 +175,7 @@ def write_documents(components: list[dict]) -> None:
                 "type": "application",
                 "name": "county-trends",
                 "version": "0.1.0",
-                "description": "County Profile (Demo A1)",
+                "description": "County Trends",
                 "supplier": {"name": SUPPLIER},
             },
             "supplier": {"name": SUPPLIER},
@@ -198,7 +198,7 @@ def write_documents(components: list[dict]) -> None:
         return "\n".join(lines)
 
     SBOM_MD.write_text(
-        f"""# Software Bill of Materials — County Profile
+        f"""# Software Bill of Materials — County Trends
 
 Document 7 of the documentation set (Specification section 11).
 

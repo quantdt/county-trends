@@ -28,7 +28,7 @@ STATIC = ROOT / "app" / "static"
 CHILD = """
 {% extends "base.html" %}
 {% from "_macros.html" import chart_with_table, no_data, vintage %}
-{% block title %}Fairfax County, Virginia — Demo A1{% endblock %}
+{% block title %}Fairfax County, Virginia — County Trends{% endblock %}
 {% block main %}
   <h1>Fairfax County, Virginia</h1>
   <h2>Unemployment</h2>
@@ -118,7 +118,7 @@ def test_the_page_sets_its_own_title(page):
     title = re.search(r"<title>(.*?)</title>", page, re.DOTALL)
 
     assert title
-    assert title.group(1).strip() == "Fairfax County, Virginia — Demo A1"
+    assert title.group(1).strip() == "Fairfax County, Virginia — County Trends"
 
 
 def test_the_base_template_defines_the_contract_blocks():

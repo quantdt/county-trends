@@ -1,4 +1,4 @@
-# Quality Control Plan — County Profile
+# Quality Control Plan — County Trends
 
 Document 5 of the documentation set (Specification section 11).
 

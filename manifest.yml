@@ -1,4 +1,4 @@
-# Cloud Foundry manifest, so an agency can deploy the County Profile on
+# Cloud Foundry manifest, so an agency can deploy County Trends on
 # cloud.gov as a live server. QDT does not host on cloud.gov: the demo is a
 # static site on GitHub Pages. See docs/runbook.md, "Deploy to cloud.gov".
 #

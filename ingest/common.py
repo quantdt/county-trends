@@ -178,5 +178,5 @@ def http_client() -> httpx.Client:
         timeout=httpx.Timeout(HTTP_TIMEOUT_SECONDS),
         transport=transport,
         follow_redirects=True,
-        headers={"User-Agent": "county-trends/0.1 (Demo A1)"},
+        headers={"User-Agent": "county-trends/0.1"},
     )
