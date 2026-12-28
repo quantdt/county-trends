@@ -22,7 +22,7 @@ dependencies = [
     "python-dotenv==1.2.3",
     # truststore routes TLS verification through the Windows trust store.
     # Required on dev machines running TLS-inspecting antivirus.
-    "truststore==0.10.4",
+    "truststore==0.10.5",
     # Writes the static site for GitHub Pages (tools/freeze.py).
     "frozen-flask==1.0.2",
 ]
