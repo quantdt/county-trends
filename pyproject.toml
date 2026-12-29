@@ -12,7 +12,7 @@ dependencies = [
     "jinja2==3.1.6",
     "sqlalchemy==2.0.52",
     "psycopg[binary]==3.3.4",
-    "alembic==1.19.1",
+    "alembic==1.20.1",
     "httpx==0.28.1",
     # pandas is named in spec section 4.3 but is not a dependency of this
     # application: the one CSV source, QCEW, is parsed with csv.DictReader
