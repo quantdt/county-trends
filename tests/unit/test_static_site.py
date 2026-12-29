@@ -341,3 +341,12 @@ def test_each_page_with_the_selector_loads_its_script(site):
         assert 'id="county-form"' in page, name
         assert 'data-profile-base="/county-trends/county/"' in page, name
         assert "/county-trends/assets/selector.js" in page, name
+
+
+def test_no_page_links_to_the_source_code(site):
+    """The live demo shows no link to the source repository (NG, 28 December
+    2026). The repository can become private."""
+    for path in site.rglob("*.html"):
+        page = path.read_text(encoding="utf-8")
+        assert "github.com" not in page, path.relative_to(site)
+        assert "Source code" not in page, path.relative_to(site)

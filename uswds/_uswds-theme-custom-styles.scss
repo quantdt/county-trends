@@ -100,17 +100,23 @@ body {
   border-bottom: 1px solid color("base-lighter");
 }
 
-/* The logo on the left and one text link on the right, on all screens. */
+/* The logo on the left, on all screens. */
 .usa-header--basic .usa-nav-container {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: units(1) units(3);
-  padding-bottom: units(1);
+  padding-top: units(1.5);
+  padding-bottom: units(1.5);
+
+  @include at-media("desktop") {
+    padding-top: 0;
+    padding-bottom: units(1);
+  }
 }
 
-/* The USWDS clearfix is a flex item here, and pushes the link to the middle. */
+/* The USWDS clearfix is not necessary in a flex container. */
 .usa-header--basic .usa-nav-container::after {
   content: none;
 }
@@ -118,15 +124,6 @@ body {
 .usa-header--basic .usa-navbar {
   border-bottom: 0;
   height: auto;
-}
-
-.ct-header-link {
-  font-size: size("ui", "2xs");
-  margin: 0;
-
-  @include at-media("desktop") {
-    padding-top: units(2);
-  }
 }
 
 /* --- Header band --------------------------------------------------------- */
