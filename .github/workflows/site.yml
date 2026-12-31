@@ -9,8 +9,12 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    # Each night at 07:23 UTC, so that each "last update" notice is correct.
-    - cron: "23 7 * * *"
+    # Each Monday at 07:23 UTC. Monday is the day of the weekly jobs of this
+    # repository; each showcase has a different day. The data refresh starts
+    # this workflow when it publishes new data, so new data does not wait for
+    # Monday. The weekly run adds the notice that the data is possibly not
+    # current, and runs the checks again with the newest template workflow.
+    - cron: "23 7 * * 1"
   workflow_dispatch:
 
 concurrency:
@@ -47,7 +51,8 @@ jobs:
       FLASK_ENV: production
       QDT_INGEST_STATES: "51,24,11"
       # The data refresh runs each month. 45 days lets one late refresh pass
-      # without a notice, but not two.
+      # without a notice, but not two. The site builds each Monday, so the
+      # notice comes at the first build after the 45 days.
       CACHE_MAX_AGE_HOURS: "1080"
 
     steps:

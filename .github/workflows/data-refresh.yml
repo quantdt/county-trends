@@ -1,6 +1,7 @@
 # Refreshes the county data one time each month, and publishes it as the
 # "data-snapshot" release. The site workflow builds the pages from that
-# release.
+# release. The publish job starts the site workflow, so the new data goes live
+# at once, not at the next weekly build.
 #
 # Only the load-data job gets the API keys. It never runs on a pull request,
 # and it uploads only data that the leak check examined. The publish job has
@@ -157,6 +158,10 @@ jobs:
           gh release upload data-snapshot snapshot.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
           gh release edit data-snapshot --repo "$GITHUB_REPOSITORY" --notes "$notes"
 
+      # An event that GITHUB_TOKEN causes does not start a workflow, with one
+      # exception: workflow_dispatch. So the release does not start the site
+      # workflow, but this command does. It runs each time that a snapshot is
+      # published, also when one source failed and the run fails.
       - name: Build the site again
         env:
           GH_TOKEN: ${{ github.token }}

@@ -199,6 +199,26 @@ def test_only_main_deploys(site_workflow):
     assert "pull_request" in deploy and "refs/heads/main" in deploy
 
 
+def test_the_site_builds_each_monday(site_workflow):
+    """Each showcase has its own day for weekly jobs. County Trends has Monday
+    (NG, 31 December 2026). The secret scan uses the same day."""
+    assert _triggers(site_workflow)["schedule"] == [{"cron": "23 7 * * 1"}]
+    assert _triggers(_load("secret-scan.yml"))["schedule"] == [{"cron": "41 6 * * 1"}]
+
+
+def test_a_published_snapshot_starts_the_site_build(site_workflow, refresh_workflow):
+    """The site builds only each Monday, so the data refresh starts it. A
+    release that GITHUB_TOKEN makes starts no workflow, but workflow_dispatch
+    does."""
+    assert "workflow_dispatch" in _triggers(site_workflow)
+    publish = refresh_workflow["jobs"]["publish-data"]
+    assert publish["permissions"]["actions"] == "write"
+    commands = [step.get("run", "") for step in publish["steps"]]
+    release = next(i for i, run in enumerate(commands) if "gh release upload" in run)
+    start = next(i for i, run in enumerate(commands) if "gh workflow run site.yml" in run)
+    assert release < start
+
+
 def test_the_site_build_gets_no_keys(site_workflow):
     text = yaml.safe_dump(site_workflow)
     assert "secrets." not in text

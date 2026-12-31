@@ -2,7 +2,7 @@
 
 Document 4 of the documentation set (Specification section 11).
 
-Version 2.0 · 28 December 2026 · Owner: Application engineer · Quantitative Data Technologies, LLC
+Version 2.1 · 31 December 2026 · Owner: Application engineer · Quantitative Data Technologies, LLC
 
 ## Purpose
 
@@ -15,6 +15,7 @@ This runbook tells you how to deploy the site, refresh its data, and recover fro
 | 1.0 | 16 August 2026 | First issue (WP-9) |
 | 1.1 | 16 August 2026 | Node 24. Branch protection was not available on a private repository. |
 | 2.0 | 28 December 2026 | Static site on GitHub Pages. Monthly data refresh in GitHub Actions. Written in STE. |
+| 2.1 | 31 December 2026 | The site workflow runs each Monday, not each night. The data refresh starts it. |
 
 ---
 
@@ -157,7 +158,7 @@ Make sure that the data arrived. A run can end without an error but load only pa
 
 ### The site workflow
 
-The **Site** workflow (`.github/workflows/site.yml`) runs each night at 07:23 UTC, at each push to `main`, and when you start it by hand. It does these steps:
+The **Site** workflow (`.github/workflows/site.yml`) runs each Monday at 07:23 UTC, and after each data refresh. It also runs at each push to `main`, and when you start it by hand. It does these steps:
 
 1. It gets the `data-snapshot` release, and loads it into a new PostgreSQL database.
 2. It builds the USWDS assets, and writes the static site (`python -m tools.freeze`).
@@ -167,7 +168,7 @@ The **Site** workflow (`.github/workflows/site.yml`) runs each night at 07:23 UT
 
 A pull request runs the same build and checks, but it does not deploy.
 
-The nightly run keeps each "last update" notice correct. The site build gets no API keys.
+When the data refresh publishes a snapshot, it starts the site workflow. So the new data goes live at once. The weekly run adds the notice that the data is possibly not current, when that is necessary. The site build gets no API keys.
 
 ### Other workflows
 
@@ -175,7 +176,7 @@ The nightly run keeps each "last update" notice correct. The site build gets no 
 | --- | --- | --- |
 | **Tests** (`tests.yml`) | At each push and each pull request | Runs pytest with a PostgreSQL 17 service |
 | **Docs style** (`docs-style.yml`) | At each push and each pull request | Checks the Markdown documents against the STE rules |
-| **Secret scan** (`secret-scan.yml`) | At each push and each pull request, and each week | Scans the full git history with gitleaks |
+| **Secret scan** (`secret-scan.yml`) | At each push and each pull request, and each Monday | Scans the full git history with gitleaks |
 | **SBOM** (`sbom.yml`) | At each push to `main` | Makes a CycloneDX SBOM of the repository |
 
 ### Make the checks necessary for a merge
@@ -244,7 +245,7 @@ An automatic check is not a conformance claim. It finds only part of the defects
 
 ### A page shows a notice that the data is possibly not current
 
-This notice is correct when a refresh did not succeed for some time. The page shows the notice after `CACHE_MAX_AGE_HOURS`. The site workflow uses 1,080 hours (45 days), so one late monthly refresh does not cause a notice, but two late refreshes do.
+This notice is correct when a refresh did not succeed for some time. The site build adds the notice when the last good refresh is older than `CACHE_MAX_AGE_HOURS`. The site workflow uses 1,080 hours (45 days), so one late monthly refresh does not cause a notice, but two late refreshes do. The site builds each Monday, so the notice comes at the first build after the 45 days.
 
 1. Open `health.json` on the site.
 2. Open the last run of the **Data refresh** workflow, and read the log of the failed source.

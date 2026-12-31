@@ -79,9 +79,9 @@ You must have Python 3.13, PostgreSQL 17, Node.js 24, and the two free API keys 
 | Workflow | When it runs | What it does |
 | --- | --- | --- |
 | `data-refresh.yml` | On the 5th day of each month, and when you start it | Gets the newest LAUS, QCEW and ACS data. Publishes the data as the [`data-snapshot`](https://github.com/quantdt/county-trends/releases/tag/data-snapshot) release. Then starts the site workflow. Only this workflow gets the API keys. |
-| `site.yml` | Each night, at each push to `main`, and when you start it | Loads the snapshot into PostgreSQL, and writes the static site. Checks the page text, the secrets and the accessibility. Then deploys the site to GitHub Pages. |
+| `site.yml` | Each Monday, after each data refresh, at each push to `main`, and when you start it | Loads the snapshot into PostgreSQL, and writes the static site. Checks the page text, the secrets and the accessibility. Then deploys the site to GitHub Pages. |
 | `tests.yml` | At each push and each pull request | Runs the tests with PostgreSQL 17 |
-| `docs-style.yml`, `secret-scan.yml`, `sbom.yml` | At each push | Check the documents against the STE rules, scan the git history for secrets, and make an SBOM |
+| `docs-style.yml`, `secret-scan.yml`, `sbom.yml` | At each push. The secret scan also runs each Monday. | Check the documents against the STE rules, scan the git history for secrets, and make an SBOM |
 
 If a source fails, the snapshot keeps the last good data of that source. The run fails, so GitHub sends an email.
 
