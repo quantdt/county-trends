@@ -1,16 +1,20 @@
 # Weekly checks for new versions of the dependencies. Dependabot opens a pull
 # request for each update, and the workflows check it like any other change.
+# Each showcase has its own day for weekly jobs. County Trends has Monday.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+      day: monday
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
+      day: monday
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+      day: monday

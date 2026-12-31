@@ -201,9 +201,11 @@ def test_only_main_deploys(site_workflow):
 
 def test_the_site_builds_each_monday(site_workflow):
     """Each showcase has its own day for weekly jobs. County Trends has Monday
-    (NG, 31 December 2026). The secret scan uses the same day."""
+    (NG, 31 December 2026). The secret scan and Dependabot use the same day."""
     assert _triggers(site_workflow)["schedule"] == [{"cron": "23 7 * * 1"}]
     assert _triggers(_load("secret-scan.yml"))["schedule"] == [{"cron": "41 6 * * 1"}]
+    dependabot = yaml.safe_load((WORKFLOWS.parent / "dependabot.yml").read_text(encoding="utf-8"))
+    assert [u["schedule"] for u in dependabot["updates"]] == [{"interval": "weekly", "day": "monday"}] * 3
 
 
 def test_a_published_snapshot_starts_the_site_build(site_workflow, refresh_workflow):
